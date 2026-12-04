@@ -1,0 +1,7 @@
+docs: wireframe desktop dan mobile (closes #6)
+
+    - docs/desain-ui/wireframe-desktop-manager.svg: dashboard manager
+    - docs/desain-ui/wireframe-desktop-agent.svg: antrean dan detail tiket
+    - docs/desain-ui/wireframe-mobile-user.svg: daftar tiket di ponsel
+    - docs/desain-ui/wireframe-mobile-chat.svg: riwayat pesan di ponsel
+    - docs/desain-ui/wireframe.md: penjelasan tiap layar dan keputusan desain
