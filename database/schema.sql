@@ -1,28 +1,47 @@
--- Schema awal Tavrena (disempurnakan oleh Backend Developer)
+-- Schema Tavrena
+-- PIC: Zalfa Aisyah Putri (issue #8), rancangan dari docs/erd.md
+
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tenants (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  slug VARCHAR(60) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT NOT NULL,
   name VARCHAR(100) NOT NULL,
-  email VARCHAR(150) NOT NULL UNIQUE,
+  email VARCHAR(150) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('super_admin','manager','agent','user') NOT NULL DEFAULT 'user',
   is_verified TINYINT(1) NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
   verify_token VARCHAR(64),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_users_tenant_email (tenant_id, email),
+  FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS tickets (
   id INT AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT NOT NULL,
   title VARCHAR(200) NOT NULL,
   description TEXT NOT NULL,
   severity ENUM('High','Medium','Low') NOT NULL,
   status ENUM('Open','Pending','Complete') NOT NULL DEFAULT 'Open',
   created_by INT NOT NULL,
-  assigned_to INT,
+  assigned_to INT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_tickets_summary (tenant_id, status, severity),
+  KEY idx_tickets_queue (assigned_to, status),
+  FOREIGN KEY (tenant_id) REFERENCES tenants(id),
   FOREIGN KEY (created_by) REFERENCES users(id),
-  FOREIGN KEY (assigned_to) REFERENCES users(id)
-);
+  FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS messages (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -30,6 +49,7 @@ CREATE TABLE IF NOT EXISTS messages (
   sender_id INT NOT NULL,
   body TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_messages_ticket (ticket_id, created_at),
   FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE,
   FOREIGN KEY (sender_id) REFERENCES users(id)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
