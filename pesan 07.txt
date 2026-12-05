@@ -1,5 +1,0 @@
-docs: design system warna, font, dan komponen (refs #7)
-
-    - docs/desain-ui/design-system.md: palet dasar dan pendukung, warna
-      severity dan status, tipografi, bentuk dan bayangan, daftar
-      komponen dengan class CSS, layout per ukuran layar, logo, aksesibilitas
