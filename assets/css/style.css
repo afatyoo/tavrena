@@ -86,15 +86,15 @@ h6{font-size:1.05rem}
 .tv-table tbody tr:hover td:nth-child(2) .fw-semibold{color:var(--violet)}
 .avatar{width:32px;height:32px;display:inline-grid;place-items:center;font-size:.72rem;font-weight:800;color:var(--white);border-radius:4px!important}
 
-/* ---------- ticket stubs (user list) ---------- */
-#list>div{background:var(--ink)!important;border:1.5px solid var(--line);border-radius:4px!important;position:relative;box-shadow:none!important;transition:transform .15s,box-shadow .15s,border-color .15s}
-#list>div::before,#list>div::after{content:"";position:absolute;top:50%;width:16px;height:16px;background:var(--ink-2);border:1.5px solid var(--line);border-radius:50%;transform:translateY(-50%)}
-#list>div::before{left:-9px;clip-path:inset(0 0 0 50%)}
-#list>div::after{right:-9px;clip-path:inset(0 50% 0 0)}
-#list>div:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--violet)!important;border-color:var(--paper)}
-#list>div:first-child{border-color:var(--dark);box-shadow:4px 4px 0 var(--lime)!important}
-#list .small.text-muted:first-child,#list span.small.text-muted{font-family:var(--mono)}
-#list .fw-semibold{font-size:1.05rem;font-weight:700!important;letter-spacing:-.02em}
+/* ---------- ticket stubs (daftar tiket & dashboard) ---------- */
+#list>div,#ticketList>div{background:var(--ink)!important;border:1.5px solid var(--line);border-radius:4px!important;position:relative;box-shadow:none!important;padding:14px 18px;transition:transform .15s,box-shadow .15s,border-color .15s}
+#list>div::before,#list>div::after,#ticketList>div::before,#ticketList>div::after{content:"";position:absolute;top:50%;width:16px;height:16px;background:var(--ink-2);border:1.5px solid var(--line);border-radius:50%;transform:translateY(-50%)}
+#list>div::before,#ticketList>div::before{left:-9px;clip-path:inset(0 0 0 50%)}
+#list>div::after,#ticketList>div::after{right:-9px;clip-path:inset(0 50% 0 0)}
+#list>div:hover,#ticketList>div:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--violet)!important;border-color:var(--paper)}
+#list>div:first-child,#ticketList>div:first-child{border-color:var(--dark);box-shadow:4px 4px 0 var(--lime)!important}
+#list .small.text-muted,#ticketList .small.text-muted,#list span.small.text-muted,#ticketList span.small.text-muted{font-family:var(--mono)}
+#list .fw-semibold,#ticketList .fw-semibold{font-size:1.05rem;font-weight:700!important;letter-spacing:-.02em}
 
 /* ---------- chat ---------- */
 .chat{display:flex;flex-direction:column;gap:14px;max-height:400px;overflow:auto;padding:16px 2px;border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line)}
