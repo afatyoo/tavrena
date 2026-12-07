@@ -30,7 +30,11 @@ CREATE TABLE IF NOT EXISTS tickets (
   tenant_id INT NOT NULL,
   title VARCHAR(200) NOT NULL,
   description TEXT NOT NULL,
-  severity ENUM('High','Medium','Low') NOT NULL,
+  severity ENUM('High','Medium','Low') NOT NULL DEFAULT 'Medium',
+  impact ENUM('High','Medium','Low') NULL,
+  is_triaged TINYINT(1) NOT NULL DEFAULT 0,
+  triaged_by INT NULL,
+  triaged_at TIMESTAMP NULL,
   status ENUM('Open','Pending','Complete') NOT NULL DEFAULT 'Open',
   created_by INT NOT NULL,
   assigned_to INT NULL,
@@ -38,9 +42,11 @@ CREATE TABLE IF NOT EXISTS tickets (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_tickets_summary (tenant_id, status, severity),
   KEY idx_tickets_queue (assigned_to, status),
+  KEY idx_tickets_triase (tenant_id, is_triaged),
   FOREIGN KEY (tenant_id) REFERENCES tenants(id),
   FOREIGN KEY (created_by) REFERENCES users(id),
-  FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
+  FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (triaged_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS messages (

@@ -12,6 +12,8 @@ Implementasi: `backend/assign.py`. Aturan sama dengan `docs/flowchart/flowchart.
 | Medium | 2 |
 | Low | 1 |
 
+Tiket yang belum dinilai agent (severity masih sementara `Medium`) ikut antrean dengan bobot 2, jadi tetap terlayani berurutan tanpa menunggu triase selesai.
+
 Urutan antrean: bobot paling besar di atas. Kalau bobotnya sama, tiket yang `created_at`-nya paling lama di atas. Tiket `Complete` tidak masuk antrean.
 
 Di API dipakai lewat `?sort=prioritas`:

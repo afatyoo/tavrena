@@ -35,7 +35,7 @@ Skrip tersebut memanggil API seperti browser (cookie session per role) dan mence
 
 ## 3. Hasil pengujian API
 
-Ringkasan: **52 pemeriksaan, 52 lolos, 0 gagal.**
+Ringkasan: **63 pemeriksaan, 63 lolos, 0 gagal** (termasuk pengujian triase severity).
 
 ### 3.1 Registrasi, login, dan session (#9)
 

@@ -11,7 +11,8 @@ Implementasi: `backend/tickets.py`. Semua endpoint wajib login dan otomatis diba
 | GET | `/api/tickets` | login | Daftar tiket dengan filter dan urutan |
 | GET | `/api/tickets/<id>` | login | Detail satu tiket |
 | POST | `/api/tickets` | login | Buat tiket baru, otomatis di-assign |
-| PATCH | `/api/tickets/<id>` | login | Ubah judul, deskripsi, atau severity |
+| PATCH | `/api/tickets/<id>` | login | Ubah judul atau deskripsi |
+| PATCH | `/api/tickets/<id>/severity` | agent (tiketnya), manager, super_admin | Triase: tetapkan severity final |
 | PATCH | `/api/tickets/<id>/assign` | manager, super_admin | Tentukan atau lepas agent |
 | DELETE | `/api/tickets/<id>` | manager, super_admin | Hapus tiket beserta pesannya |
 | GET | `/api/tickets/stats` | login | Jumlah tiket per status dan severity |
@@ -33,7 +34,7 @@ Tiket yang tidak boleh dilihat dibalas **404** (bukan 403), supaya keberadaan ti
 POST /api/tickets
 { "title": "Laptop tidak bisa nyala",
   "description": "Laptop mati total sejak pagi tadi.",
-  "severity": "High" }
+  "impact": "High" }
 ```
 
 Aturan validasi sama dengan `RULES.ticket` di `assets/js/validator.js`:
@@ -42,9 +43,21 @@ Aturan validasi sama dengan `RULES.ticket` di `assets/js/validator.js`:
 |---|---|
 | `title` | 3 sampai 200 karakter |
 | `description` | minimal 10 karakter |
-| `severity` | `High`, `Medium`, atau `Low` |
+| `impact` | opsional, `High`/`Medium`/`Low` (tingkat gangguan menurut pelapor) |
 
-Setelah tersimpan, tiket berstatus `Open` dan langsung di-assign memakai algoritma issue #18 (`docs/algoritma-antrean.md`). Balasan 201 berisi tiket lengkap dengan `creator` dan `agent`.
+### Severity ditetapkan agent, bukan pelapor
+
+Kalau pelapor yang memilih severity, hampir semua tiket akan dikirim sebagai `High` karena dari sisi pelapor semuanya terasa urgent, sehingga antrean prioritas kehilangan arti. Karena itu:
+
+- Tiket baru masuk dengan `severity` sementara `Medium`, `is_triaged = 0`, dan `impact` berisi tingkat gangguan dari pelapor sebagai konteks.
+- Agent yang di-assign, manager, atau super_admin menetapkan severity final lewat `PATCH /api/tickets/<id>/severity`. Setelah itu `is_triaged = 1`, `triaged_by`, dan `triaged_at` terisi.
+- Pelapor tidak bisa mengirim maupun mengubah severity (403).
+
+```json
+PATCH /api/tickets/4/severity  { "severity": "High" }
+```
+
+Setelah tersimpan, tiket berstatus `Open` dan langsung di-assign memakai algoritma issue #18 (`docs/algoritma-antrean.md`). Balasan 201 berisi tiket lengkap dengan `creator`, `agent`, `impact`, dan `is_triaged`.
 
 ## 4. Filter dan urutan
 
@@ -74,11 +87,12 @@ Balasan:
 
 ## 5. Mengubah tiket
 
-`PATCH /api/tickets/<id>` menerima `title`, `description`, dan `severity` (boleh sebagian).
+`PATCH /api/tickets/<id>` menerima `title` dan `description` (boleh sebagian).
 
 - Pembuat tiket boleh memperbaiki isinya selama status masih `Open`.
 - `manager` dan `super_admin` boleh mengubah kapan saja.
 - Kolom `status` sengaja ditolak di sini; ubah status lewat `PATCH /api/tickets/<id>/status` (issue #13).
+- Kolom `severity` juga ditolak di sini; gunakan `PATCH /api/tickets/<id>/severity` supaya tercatat siapa yang menilai.
 
 ## 6. Assign dan hapus
 
@@ -97,14 +111,17 @@ DELETE /api/tickets/4
 ```json
 { "status": "success", "total": 6,
   "per_status":   { "Open": 4, "Pending": 1, "Complete": 1 },
-  "per_severity": { "High": 3, "Medium": 1, "Low": 2 } }
+  "per_severity": { "High": 2, "Medium": 1, "Low": 2 },
+  "belum_dinilai": 1 }
 ```
+
+`per_severity` hanya menghitung tiket yang sudah dinilai, sedangkan `belum_dinilai` dipisah supaya angka keparahan tidak menyesatkan.
 
 Isinya mengikuti role: user hanya menghitung tiketnya sendiri, agent hanya tiket yang di-assign ke dia.
 
 ## 8. Hasil pengujian
 
-Diuji dengan `tests/api_tickets_test.py` (52 pemeriksaan, semuanya lolos) ke server Docker Compose:
+Diuji dengan `tests/api_tickets_test.py` (63 pemeriksaan, semuanya lolos) ke server Docker Compose:
 
 | Skenario | Hasil |
 |---|---|
@@ -121,3 +138,8 @@ Diuji dengan `tests/api_tickets_test.py` (52 pemeriksaan, semuanya lolos) ke ser
 | Ubah tiket oleh pembuat saat Open / manager kapan saja | 200 |
 | Ubah `status` lewat PATCH biasa | 400 |
 | Hapus tiket oleh user, agent, manager | 403, 403, 200 |
+| Tiket baru: `is_triaged` = false, severity sementara Medium | ya |
+| User menilai severity / agent lain menilai | 403 / 403 atau 404 |
+| Agent pemilik dan manager menilai severity | 200, `triaged_by` terisi |
+| Severity lewat `PATCH` biasa | 400 |
+| Stats: `per_severity` + `belum_dinilai` = `total` | ya |

@@ -16,12 +16,14 @@ STATUSES = ("Open", "Pending", "Complete")
 MANAGERS = ("manager", "super_admin")
 
 SELECT_TIKET = """
-SELECT t.id, t.tenant_id, t.title, t.description, t.severity, t.status,
+SELECT t.id, t.tenant_id, t.title, t.description, t.severity, t.impact,
+       t.is_triaged, t.triaged_by, t.triaged_at, t.status,
        t.created_by, t.assigned_to, t.created_at, t.updated_at,
-       u.name AS creator_name, a.name AS agent_name
+       u.name AS creator_name, a.name AS agent_name, tr.name AS triager_name
 FROM tickets t
 JOIN users u ON u.id = t.created_by
 LEFT JOIN users a ON a.id = t.assigned_to
+LEFT JOIN users tr ON tr.id = t.triaged_by
 """
 
 
@@ -30,13 +32,19 @@ def ticket_json(row):
     if row is None:
         return None
     data = to_json(row)
+    data["is_triaged"] = bool(row["is_triaged"])
     data["creator"] = {"id": row["created_by"], "name": row["creator_name"]}
+    data["triager"] = (
+        {"id": row["triaged_by"], "name": row["triager_name"]}
+        if row["triaged_by"] else None
+    )
     data["agent"] = (
         {"id": row["assigned_to"], "name": row["agent_name"]}
         if row["assigned_to"] else None
     )
     data.pop("creator_name")
     data.pop("agent_name")
+    data.pop("triager_name")
     return data
 
 
@@ -169,15 +177,21 @@ def statistik():
 
     per_severity = {"High": 0, "Medium": 0, "Low": 0}
     for row in query(
-            f"SELECT t.severity, COUNT(*) AS jumlah FROM tickets t WHERE {klausa} GROUP BY t.severity",
+            f"SELECT t.severity, COUNT(*) AS jumlah FROM tickets t "
+            f"WHERE {klausa} AND t.is_triaged = 1 GROUP BY t.severity",
             tuple(params)):
         per_severity[row["severity"]] = row["jumlah"]
+
+    belum_dinilai = query(
+        f"SELECT COUNT(*) AS jumlah FROM tickets t WHERE {klausa} AND t.is_triaged = 0",
+        tuple(params), one=True)["jumlah"]
 
     return jsonify(
         status="success",
         total=sum(per_status.values()),
         per_status=per_status,
-        per_severity=per_severity)
+        per_severity=per_severity,
+        belum_dinilai=belum_dinilai)
 
 
 @bp.get("/<int:ticket_id>")
@@ -195,7 +209,7 @@ def buat_tiket():
     data = request.get_json(silent=True) or {}
     title = (data.get("title") or "").strip()
     description = (data.get("description") or "").strip()
-    severity = data.get("severity")
+    impact = data.get("impact") or None
 
     # Aturan sama dengan RULES.ticket di assets/js/validator.js
     if len(title) < 3:
@@ -204,15 +218,18 @@ def buat_tiket():
         return jsonify(status="error", message="Judul maksimal 200 karakter"), 400
     if len(description) < 10:
         return jsonify(status="error", message="Deskripsi minimal 10 karakter"), 400
-    if not cek_severity(severity):
-        return jsonify(status="error", message="Severity harus High, Medium, atau Low"), 400
+    if impact is not None and not cek_severity(impact):
+        return jsonify(status="error", message="Tingkat gangguan harus High, Medium, atau Low"), 400
 
     user = g.user
     agent_id = pilih_agent(user["tenant_id"])
+    # Severity belum ditentukan user: tiket masuk dengan severity sementara
+    # Medium (bobot 2) dan ditandai belum dinilai sampai agent melakukan triase.
     ticket_id, _ = execute(
-        "INSERT INTO tickets (tenant_id, title, description, severity, status, created_by, assigned_to) "
-        "VALUES (%s, %s, %s, %s, 'Open', %s, %s)",
-        (user["tenant_id"], title, description, severity, user["id"], agent_id))
+        "INSERT INTO tickets (tenant_id, title, description, severity, impact, is_triaged, "
+        "status, created_by, assigned_to) "
+        "VALUES (%s, %s, %s, 'Medium', %s, 0, 'Open', %s, %s)",
+        (user["tenant_id"], title, description, impact, user["id"], agent_id))
 
     row = ambil_tiket(ticket_id, user)
     pesan = "Tiket dibuat"
@@ -253,9 +270,9 @@ def ubah_tiket(ticket_id):
         perubahan["description"] = description
 
     if "severity" in data:
-        if not cek_severity(data.get("severity")):
-            return jsonify(status="error", message="Severity harus High, Medium, atau Low"), 400
-        perubahan["severity"] = data["severity"]
+        return jsonify(
+            status="error",
+            message="Severity ditetapkan agent lewat PATCH /api/tickets/<id>/severity"), 400
 
     if "status" in data:
         return jsonify(
@@ -302,6 +319,41 @@ def assign_tiket(ticket_id):
     row = ambil_tiket(ticket_id, user)
     pesan = f"Tiket di-assign ke {row['agent_name']}" if row["agent_name"] else "Tiket dilepas dari agent"
     return jsonify(status="success", message=pesan, ticket=ticket_json(row))
+
+
+@bp.patch("/<int:ticket_id>/severity")
+@login_required
+def nilai_severity(ticket_id):
+    """Triase: hanya agent yang di-assign, manager, dan super_admin yang boleh
+    menentukan severity. User tidak boleh karena penilaian keparahan adalah
+    tugas tim support, bukan pelapor."""
+    user = g.user
+    if user["role"] == "user":
+        return jsonify(
+            status="error",
+            message="Severity dinilai oleh agent atau manager, bukan pembuat tiket"), 403
+
+    row = ambil_tiket(ticket_id, user)
+    if not row:
+        return jsonify(status="error", message="Tiket tidak ditemukan"), 404
+    if user["role"] == "agent" and row["assigned_to"] != user["id"]:
+        return jsonify(status="error", message="Ini bukan tiket kamu"), 403
+
+    data = request.get_json(silent=True) or {}
+    severity = data.get("severity")
+    if not cek_severity(severity):
+        return jsonify(status="error", message="Severity harus High, Medium, atau Low"), 400
+
+    execute(
+        "UPDATE tickets SET severity = %s, is_triaged = 1, triaged_by = %s, "
+        "triaged_at = UTC_TIMESTAMP() WHERE id = %s AND tenant_id = %s",
+        (severity, user["id"], ticket_id, user["tenant_id"]))
+
+    row = ambil_tiket(ticket_id, user)
+    return jsonify(
+        status="success",
+        message=f"Severity ditetapkan {severity}",
+        ticket=ticket_json(row))
 
 
 @bp.delete("/<int:ticket_id>")

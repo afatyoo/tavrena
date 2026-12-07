@@ -52,11 +52,13 @@ print("\n--- #12 buat tiket dan auto assign ---")
 kode, res = user.call("POST", "/api/tickets", {
     "title": "Laptop tidak bisa nyala",
     "description": "Laptop mati total sejak pagi tadi.",
-    "severity": "High"})
+    "impact": "High"})
 tiket = res.get("ticket", {})
 TID = tiket.get("id")
 cek("buat tiket 201", kode == 201, kode)
 cek("status awal Open", tiket.get("status") == "Open", tiket.get("status"))
+cek("severity belum dinilai", tiket.get("is_triaged") is False, tiket.get("is_triaged"))
+cek("tingkat gangguan tersimpan", tiket.get("impact") == "High", tiket.get("impact"))
 cek("langsung dapat agent", bool(tiket.get("agent")), tiket.get("agent"))
 cek("creator benar", tiket.get("creator", {}).get("id") == user.user["id"])
 
@@ -67,12 +69,32 @@ pemilik = sesi_agent[tiket["agent"]["id"]]
 lain = agent2 if pemilik is agent else agent
 cek("auto assign ke agent aktif", tiket["agent"]["id"] in sesi_agent, tiket["agent"])
 
-kode, res = user.call("POST", "/api/tickets", {"title": "ab", "description": "deskripsi cukup panjang", "severity": "High"})
+kode, res = user.call("POST", "/api/tickets", {"title": "ab", "description": "deskripsi cukup panjang"})
 cek("judul pendek ditolak", kode == 400, res.get("message"))
-kode, res = user.call("POST", "/api/tickets", {"title": "Judul oke", "description": "pendek", "severity": "High"})
+kode, res = user.call("POST", "/api/tickets", {"title": "Judul oke", "description": "pendek"})
 cek("deskripsi pendek ditolak", kode == 400, res.get("message"))
-kode, res = user.call("POST", "/api/tickets", {"title": "Judul oke", "description": "deskripsi cukup panjang", "severity": "Urgent"})
-cek("severity salah ditolak", kode == 400, res.get("message"))
+kode, res = user.call("POST", "/api/tickets", {"title": "Judul oke", "description": "deskripsi cukup panjang", "impact": "Urgent"})
+cek("tingkat gangguan salah ditolak", kode == 400, res.get("message"))
+kode, res = user.call("POST", "/api/tickets", {"title": "Tanpa impact", "description": "Deskripsi tanpa tingkat gangguan."})
+cek("tiket tanpa impact tetap boleh", kode == 201, res.get("message"))
+
+kode, res = mgr.call("GET", "/api/tickets?q=Tanpa%20impact")
+if res.get("total"):
+    mgr.call("DELETE", f"/api/tickets/{res['tickets'][0]['id']}")
+
+print("\n--- triase severity (agent dan manager) ---")
+kode, res = user.call("PATCH", f"/api/tickets/{TID}/severity", {"severity": "High"})
+cek("user tidak boleh menilai severity", kode == 403, res.get("message"))
+kode, res = lain.call("PATCH", f"/api/tickets/{TID}/severity", {"severity": "High"})
+cek("agent lain tidak boleh menilai severity", kode in (403, 404), kode)
+kode, res = pemilik.call("PATCH", f"/api/tickets/{TID}/severity", {"severity": "Urgent"})
+cek("severity tidak dikenal 400", kode == 400, res.get("message"))
+kode, res = pemilik.call("PATCH", f"/api/tickets/{TID}/severity", {"severity": "High"})
+cek("agent menilai severity 200", kode == 200 and res["ticket"]["severity"] == "High", res.get("message"))
+cek("tercatat sudah dinilai", res["ticket"]["is_triaged"] is True and res["ticket"]["triager"], res["ticket"].get("triager"))
+kode, res = mgr.call("PATCH", f"/api/tickets/{TID}/severity", {"severity": "Low"})
+cek("manager boleh menimpa severity", kode == 200 and res["ticket"]["severity"] == "Low", res.get("message"))
+kode, res = mgr.call("PATCH", f"/api/tickets/{TID}/severity", {"severity": "High"})
 
 print("\n--- #12 daftar dan filter ---")
 kode, res = user.call("GET", "/api/tickets")
@@ -118,6 +140,9 @@ cek("agent tidak boleh lihat daftar agent", kode == 403, kode)
 print("\n--- #12 stats ---")
 kode, res = mgr.call("GET", "/api/tickets/stats")
 cek("stats manager", kode == 200 and sum(res["per_status"].values()) == res["total"], res)
+cek("stats memisahkan yang belum dinilai",
+    sum(res["per_severity"].values()) + res.get("belum_dinilai", 0) == res["total"],
+    f"dinilai={sum(res['per_severity'].values())} belum={res.get('belum_dinilai')} total={res['total']}")
 kode, res = user.call("GET", "/api/tickets/stats")
 cek("stats user hanya tiketnya", res["total"] == len(user.call("GET", "/api/tickets")[1]["tickets"]), res["total"])
 
@@ -173,7 +198,9 @@ cek("user ubah tiket sendiri (Open)", kode == 200, res.get("message"))
 kode, res = user.call("PATCH", f"/api/tickets/{TID}", {"status": "Complete"})
 cek("status lewat PATCH biasa ditolak", kode == 400, res.get("message"))
 kode, res = mgr.call("PATCH", f"/api/tickets/{TID}", {"severity": "Medium"})
-cek("manager ubah severity", kode == 200 and res["ticket"]["severity"] == "Medium", res.get("message"))
+cek("severity lewat PATCH biasa ditolak", kode == 400, res.get("message"))
+kode, res = mgr.call("PATCH", f"/api/tickets/{TID}", {"title": "Laptop mati total (diperbarui)"})
+cek("manager tetap bisa ubah judul", kode == 200, res.get("message"))
 kode, res = user.call("DELETE", f"/api/tickets/{TID}")
 cek("user tidak boleh hapus", kode == 403, kode)
 kode, res = pemilik.call("DELETE", f"/api/tickets/{TID}")
