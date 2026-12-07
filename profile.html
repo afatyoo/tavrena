@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <title>Tavrena | Profil Saya</title>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar glass" id="sidebar"></aside>
+  <main class="main">
+    <div class="mobile-top glass">
+      <a class="brand" href="dashboard.html"><img src="assets/img/logo-mark-animated.svg" alt=""><span class="brand-word">tavrena</span></a>
+      <a class="icon-btn" href="#" data-logout title="Keluar"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
+
+    <div class="topbar">
+      <div class="glass greet flex-grow-1" id="greet"></div>
+      <a class="glass d-none d-md-flex align-items-center gap-2 text-decoration-none" href="tickets.html"><i class="bi bi-ticket-perforated text-muted"></i><span class="small">Daftar tiket</span></a>
+    </div>
+
+    <section class="glass overview">
+      <h2 class="h6 fw-bold mb-0">Profil Saya</h2>
+      <p class="text-muted small mb-3">Data akun dan keamanan</p>
+      <div class="row g-3">
+        <div class="col-6 col-lg-3"><div class="glass stat"><div class="num" id="statDibuat">0</div><div class="lbl">Tiket Dibuat</div></div></div>
+        <div class="col-6 col-lg-3"><div class="glass stat"><div class="num" id="statDitangani">0</div><div class="lbl">Tiket Berjalan</div></div></div>
+        <div class="col-6 col-lg-3"><div class="glass stat"><div class="num" id="statPesan">0</div><div class="lbl">Pesan Terkirim</div></div></div>
+        <div class="col-6 col-lg-3"><div class="glass stat"><div class="num" id="statSejak">-</div><div class="lbl">Anggota Sejak</div></div></div>
+      </div>
+    </section>
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <section class="glass p-3 p-lg-4 h-100">
+          <h2 class="h6 fw-bold mb-0">Data Akun</h2>
+          <p class="text-muted small mb-3">Nama bisa kamu ubah sendiri kapan saja</p>
+
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="avatar" id="avatarProfil" style="width:56px;height:56px;font-size:1.1rem;background:var(--violet)"></div>
+            <div>
+              <div class="fw-semibold" id="namaTampil">-</div>
+              <div class="small text-muted" id="emailTampil">-</div>
+              <div class="d-flex gap-2 mt-2" id="badgeProfil"></div>
+            </div>
+          </div>
+
+          <form id="formProfil" novalidate>
+            <div class="mb-3">
+              <label for="nama" class="form-label small fw-semibold">Nama lengkap</label>
+              <input id="nama" name="name" class="form-control" maxlength="100">
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label small fw-semibold">Email</label>
+              <input id="email" class="form-control" readonly disabled>
+              <div class="form-text small">Email dipakai untuk konfirmasi akun, hubungi super admin kalau perlu diubah.</div>
+            </div>
+            <button type="submit" class="btn btn-tv w-100 py-2">Simpan nama</button>
+          </form>
+          <div id="alertProfil" class="mt-3"></div>
+        </section>
+      </div>
+
+      <div class="col-lg-6">
+        <section class="glass p-3 p-lg-4 h-100">
+          <h2 class="h6 fw-bold mb-0">Ganti Password</h2>
+          <p class="text-muted small mb-3">Minimal 8 karakter, ada huruf dan angka</p>
+
+          <form id="formPassword" novalidate>
+            <div class="mb-3">
+              <label for="passwordLama" class="form-label small fw-semibold">Password sekarang</label>
+              <div class="input-group has-validation">
+                <input id="passwordLama" name="password_lama" type="password" class="form-control" autocomplete="current-password">
+                <button type="button" class="btn field small fw-semibold" style="color:var(--violet)" data-toggle-password="passwordLama">LIHAT</button>
+                <div class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="passwordBaru" class="form-label small fw-semibold">Password baru</label>
+              <input id="passwordBaru" name="password_baru" type="password" class="form-control" autocomplete="new-password">
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="mb-3">
+              <label for="ulangi" class="form-label small fw-semibold">Ulangi password baru</label>
+              <input id="ulangi" name="ulangi" type="password" class="form-control" autocomplete="new-password">
+              <div class="invalid-feedback"></div>
+            </div>
+            <button type="submit" class="btn btn-light w-100 py-2">Ganti password</button>
+          </form>
+          <div id="alertPassword" class="mt-3"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="bottom-nav glass" id="bottomnav"></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/validator.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/profile.js"></script>
+</body>
+</html>

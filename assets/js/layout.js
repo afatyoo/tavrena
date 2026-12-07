@@ -3,10 +3,10 @@
 // role bisa dicoba lewat URL, contoh: dashboard.html?role=manager
 
 const MENUS = {
-  user:        { label: "User",        items: [["bi-ticket-perforated", "Tiket Saya", "dashboard.html"], ["bi-plus-circle", "Buat Tiket", "tickets.html#baru"], ["bi-person", "Profil", "#"]] },
-  agent:       { label: "Agent",       items: [["bi-grid", "Dashboard", "dashboard.html"], ["bi-inbox", "Antrean Saya", "tickets.html"], ["bi-person", "Profil", "#"]] },
-  manager:     { label: "Manager",     items: [["bi-grid", "Dashboard", "dashboard.html"], ["bi-ticket-perforated", "Semua Tiket", "tickets.html"], ["bi-people", "Tim Agent", "users.html"]] },
-  super_admin: { label: "Super Admin", items: [["bi-grid", "Dashboard", "dashboard.html"], ["bi-ticket-perforated", "Semua Tiket", "tickets.html"], ["bi-person-gear", "Kelola User", "users.html"]] }
+  user:        { label: "User",        items: [["bi-ticket-perforated", "Tiket Saya", "dashboard.html"], ["bi-plus-circle", "Buat Tiket", "tickets.html#baru"], ["bi-person", "Profil", "profile.html"]] },
+  agent:       { label: "Agent",       items: [["bi-grid", "Dashboard", "dashboard.html"], ["bi-inbox", "Antrean Saya", "tickets.html"], ["bi-person", "Profil", "profile.html"]] },
+  manager:     { label: "Manager",     items: [["bi-grid", "Dashboard", "dashboard.html"], ["bi-ticket-perforated", "Semua Tiket", "tickets.html"], ["bi-people", "Tim Agent", "users.html"], ["bi-person", "Profil", "profile.html"]] },
+  super_admin: { label: "Super Admin", items: [["bi-grid", "Dashboard", "dashboard.html"], ["bi-ticket-perforated", "Semua Tiket", "tickets.html"], ["bi-person-gear", "Kelola User", "users.html"], ["bi-person", "Profil", "profile.html"]] }
 };
 
 function getCurrentUser() {

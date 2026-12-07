@@ -173,7 +173,8 @@ tavrena/
 ├── assets/
 │   ├── css/style.css
 │   └── js/ (api.js, validator.js, render.js, layout.js,
-│            app.js, tickets.js, detail.js, dashboard.js, users.js)
+│            app.js, tickets.js, detail.js, dashboard.js,
+│            users.js, profile.js)
 ├── mockup/               # mockup statis (HTML, CSS, JS, data dummy, logo)
 ├── app.py                # server Flask, endpoint /api/*, keluaran JSON
 ├── backend/
@@ -181,13 +182,15 @@ tavrena/
 │   ├── tickets.py        # API CRUD tiket, filter, assign, ringkasan
 │   ├── messages.py       # API riwayat pesan dan transisi status
 │   ├── users.py          # API kelola user dan role (super admin)
+│   ├── profile.py        # API profil akun sendiri
 │   ├── assign.py         # algoritma prioritas antrean dan auto assign
 │   ├── roles.py          # middleware login dan pembatasan role
 │   ├── mailer.py         # kirim email konfirmasi (SMTP)
 │   └── db.py             # koneksi MySQL dan helper query
 ├── tests/
 │   ├── api_tickets_test.py     # uji API tiket, pesan, dan status
-│   └── api_users_test.py       # uji API kelola user dan role
+│   ├── api_users_test.py       # uji API kelola user dan role
+│   └── api_profile_test.py     # uji API profil akun
 ├── scripts/buat_super_admin.py # buat atau ubah akun super admin
 ├── requirements.txt
 ├── Dockerfile            # image backend Flask
