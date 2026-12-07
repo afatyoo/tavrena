@@ -1,19 +1,90 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tavrena | ticket detail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="assets/css/style.css" rel="stylesheet">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <title>Tavrena | Detail Tiket</title>
 </head>
 <body>
-  <!-- TODO: halaman ticket detail -->
+<div class="app">
+  <aside class="sidebar glass" id="sidebar"></aside>
+  <main class="main">
+    <div class="mobile-top glass">
+      <a class="brand" href="dashboard.html"><img src="assets/img/logo-mark-animated.svg" alt=""><span class="brand-word">tavrena</span></a>
+      <a class="icon-btn" href="#" data-logout title="Keluar"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/js/api.js"></script>
-  <script src="assets/js/validator.js"></script>
-  <script src="assets/js/render.js"></script>
-  <script src="assets/js/app.js"></script>
+    <div class="topbar">
+      <div class="glass greet flex-grow-1" id="greet"></div>
+      <a class="glass d-none d-md-flex align-items-center gap-2 text-decoration-none" href="tickets.html"><i class="bi bi-arrow-left text-muted"></i><span class="small">Daftar tiket</span></a>
+    </div>
+
+    <div id="gagalTiket" class="d-none"></div>
+
+    <div id="isiTiket" class="d-none">
+      <section class="glass p-3 p-lg-4 mb-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+          <div>
+            <div class="small text-muted" id="jejakTiket"></div>
+            <h1 class="h6 fw-bold mb-2" id="judulTiket" style="font-size:1.6rem;letter-spacing:-.03em"></h1>
+            <div id="badgeTiket" class="d-flex gap-2 flex-wrap"></div>
+          </div>
+          <div class="text-md-end">
+            <div class="small text-muted" id="infoAgent"></div>
+            <button id="tombolHapus" class="btn btn-light btn-sm mt-2 d-none"><i class="bi bi-trash"></i> Hapus tiket</button>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3" style="border-top:1.5px dashed var(--line)">
+          <div id="deskripsiTiket" style="white-space:pre-wrap"></div>
+        </div>
+
+        <div id="panelAksi" class="d-none d-flex flex-wrap align-items-end gap-3 mt-3 pt-3" style="border-top:1.5px dashed var(--line)">
+          <div>
+            <div class="small text-muted mb-2">Ubah status</div>
+            <div class="d-flex gap-2 flex-wrap" id="tombolStatus"></div>
+          </div>
+          <div id="kolomAssign" class="d-none ms-md-auto">
+            <label for="pilihAgent" class="small text-muted d-block mb-2">Assign ke agent</label>
+            <select id="pilihAgent" class="form-select form-select-sm" style="min-width:200px" aria-label="Assign ke agent"></select>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass p-3 p-lg-4">
+        <h2 class="h6 fw-bold mb-0">Riwayat Pesan</h2>
+        <p class="text-muted small mb-2">Percakapan antara pembuat tiket dan agent</p>
+
+        <div class="chat mb-3" id="chat"></div>
+
+        <form id="formBalasan" class="d-flex gap-2" novalidate>
+          <input id="balasan" class="form-control" placeholder="Tulis balasan..." autocomplete="off" maxlength="2000">
+          <button type="submit" class="btn btn-tv px-3"><i class="bi bi-send"></i></button>
+        </form>
+        <p id="catatanSelesai" class="small text-muted mb-0 d-none">
+          <i class="bi bi-lock"></i> Tiket ini sudah Complete. Buka kembali dulu kalau mau membalas.
+        </p>
+
+        <div id="alertDetail" class="mt-3"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<nav class="bottom-nav glass" id="bottomnav"></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/validator.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/detail.js"></script>
 </body>
 </html>

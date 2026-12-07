@@ -172,7 +172,8 @@ tavrena/
 ├── users.html
 ├── assets/
 │   ├── css/style.css
-│   └── js/ (api.js, validator.js, render.js, app.js)
+│   └── js/ (api.js, validator.js, render.js, layout.js,
+│            app.js, tickets.js, detail.js)
 ├── mockup/               # mockup statis (HTML, CSS, JS, data dummy, logo)
 ├── app.py                # server Flask, endpoint /api/*, keluaran JSON
 ├── backend/
