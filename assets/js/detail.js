@@ -230,7 +230,12 @@ async function assignAgent(agentId) {
 }
 
 async function hapusTiket() {
-  if (!confirm("Hapus tiket ini beserta seluruh pesannya?")) return;
+  const setuju = await konfirmasi({
+    judul: "Hapus tiket?",
+    pesan: "Tiket ini beserta seluruh riwayat pesannya akan dihapus dan tidak bisa dikembalikan.",
+    tombolOk: "Hapus tiket",
+  });
+  if (!setuju) return;
   try {
     const res = await apiRequest(`/tickets/${ID_TIKET}`, "DELETE");
     if (res.status === "success") location.href = "tickets.html";

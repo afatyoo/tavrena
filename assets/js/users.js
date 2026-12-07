@@ -222,7 +222,12 @@ async function simpanReset(form) {
 async function hapusUser(id) {
   const u = cariUser(id);
   if (!u) return;
-  if (!confirm(`Hapus user ${u.name}? Kalau punya tiket, lebih aman dinonaktifkan.`)) return;
+  const setuju = await konfirmasi({
+    judul: "Hapus user?",
+    pesan: `Hapus ${u.name}? Kalau user ini punya tiket, lebih aman dinonaktifkan saja.`,
+    tombolOk: "Hapus",
+  });
+  if (!setuju) return;
   try {
     const res = await apiRequest(`/users/${id}`, "DELETE");
     if (res.status === "success") {
