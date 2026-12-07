@@ -155,6 +155,26 @@ table.table-sm i.bi{font-size:1rem}
   .bottom-nav i{font-size:1.15rem;display:block}
 }
 
+/* ---------- polish layar kecil (issue #20) ---------- */
+@media (max-width:575.98px){
+  .main{padding-bottom:112px}
+  /* toolbar filter jadi satu kolom penuh supaya mudah disentuh */
+  .toolbar-tiket{width:100%}
+  .toolbar-tiket .form-control,.toolbar-tiket .form-select{width:100%!important}
+  .toolbar-tiket .btn{width:100%}
+  /* tombol aksi di detail tiket melebar */
+  #tombolStatus{width:100%}
+  #tombolStatus .btn{flex:1 1 auto}
+  /* bubble chat lebih lega */
+  .chat{max-height:58vh}
+  .bubble{max-width:88%}
+  /* tabel tiket: kolom agent disembunyikan, sisanya tetap terbaca */
+  .tv-table th,.tv-table td{padding-left:6px;padding-right:6px}
+  .tv-table td:first-child{font-size:.7rem}
+  .overview h6{font-size:1.5rem}
+  .overview::after{font-size:3rem}
+}
+
 /* ---------- logo animation: tulisan muncul setelah ubin tersusun ---------- */
 .brand-word{display:inline-block;animation:brandWord .5s ease-out 1.2s both}
 @keyframes brandWord{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}

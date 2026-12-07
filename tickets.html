@@ -39,7 +39,7 @@
     <section class="glass p-3">
       <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
         <h2 class="h6 fw-bold mb-0">Daftar Tiket</h2>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap gap-2 toolbar-tiket">
           <input id="cari" class="form-control form-control-sm" style="width:200px" placeholder="Cari judul / deskripsi...">
           <select id="filterSeverity" class="form-select form-select-sm" style="width:auto" aria-label="Filter severity">
             <option value="">Semua severity</option>
@@ -62,7 +62,7 @@
 
       <div id="tabelWadah" class="table-responsive d-none">
         <table class="table tv-table mb-0">
-          <thead><tr><th>#</th><th>Tiket</th><th>Severity</th><th>Status</th><th>Agent</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th>Tiket</th><th>Severity</th><th>Status</th><th class="d-none d-md-table-cell">Agent</th><th class="d-none d-md-table-cell"></th></tr></thead>
           <tbody id="tabelTiket"></tbody>
         </table>
       </div>

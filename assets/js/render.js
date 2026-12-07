@@ -67,8 +67,8 @@ function barisTiket(t) {
     </td>
     <td>${sevBadge(t.severity)}</td>
     <td>${stBadge(t.status)}</td>
-    <td class="small">${agent}</td>
-    <td class="text-end"><i class="bi bi-chevron-right text-muted"></i></td>
+    <td class="small d-none d-md-table-cell">${agent}</td>
+    <td class="text-end d-none d-md-table-cell"><i class="bi bi-chevron-right text-muted"></i></td>
   </tr>`;
 }
 
