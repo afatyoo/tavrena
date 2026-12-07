@@ -52,8 +52,14 @@ function buildLayout() {
   document.getElementById("greet").innerHTML =
     `<div class="fw-semibold">${greeting()}, ${firstName} <span class="role-chip ms-1">${menu.label}</span></div>`;
 
-  document.querySelectorAll("[data-logout]").forEach(el => el.addEventListener("click", e => {
+  document.querySelectorAll("[data-logout]").forEach(el => el.addEventListener("click", async e => {
     e.preventDefault();
+    // Session di server ikut dihapus, bukan cuma data di localStorage
+    try {
+      await apiRequest("/auth/logout", "POST");
+    } catch (err) {
+      // jaringan bermasalah: tetap keluar dari halaman ini
+    }
     localStorage.removeItem("tv_user");
     location.href = "index.html";
   }));

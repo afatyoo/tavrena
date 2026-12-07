@@ -1,0 +1,6 @@
+.git
+.env
+mockup
+docs
+**/__pycache__
+*.patch
