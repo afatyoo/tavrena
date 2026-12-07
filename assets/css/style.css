@@ -76,6 +76,13 @@ h6{font-size:1.05rem}
 .st-Pending{background:#FFB020;color:var(--dark)}
 .st-Complete{background:var(--lime);color:var(--dark)}
 
+/* ---------- badge role (halaman kelola user) ---------- */
+.rl{font-family:var(--mono);font-size:.66rem;font-weight:600;padding:3px 8px;letter-spacing:.06em;text-transform:uppercase;display:inline-block;border:1.5px solid var(--line);border-radius:2px;white-space:nowrap}
+.rl-super_admin{background:var(--violet);color:var(--white);border-color:var(--violet)}
+.rl-manager{background:var(--lime);color:var(--dark);border-color:var(--dark)}
+.rl-agent{border-color:var(--violet);color:var(--violet)}
+.rl-user{border-color:var(--line);color:var(--mute)}
+
 /* ---------- tables ---------- */
 .tv-table{--bs-table-bg:transparent;--bs-table-color:var(--paper)}
 .tv-table th{font-family:var(--mono);font-size:.66rem;color:var(--mute);font-weight:500;text-transform:uppercase;letter-spacing:.12em;border-bottom:1.5px solid var(--line)!important;padding-bottom:10px}

@@ -32,6 +32,13 @@ const RULES = {
     password: [[isRequired, "Password wajib diisi"], [isValidPassword, "Minimal 8 karakter, ada huruf dan angka"]],
     confirm:  [[isRequired, "Ulangi password"], [(v, data) => v === data.password, "Password tidak sama"]]
   },
+  // form tambah user di halaman kelola user (tanpa kolom ulangi password)
+  manajemenUser: {
+    name:     [[isRequired, "Nama wajib diisi"], [v => v.trim().length >= 3, "Nama minimal 3 karakter"]],
+    email:    [[isRequired, "Email wajib diisi"], [isValidEmail, "Format email tidak valid"]],
+    password: [[isRequired, "Password wajib diisi"], [isValidPassword, "Minimal 8 karakter, ada huruf dan angka"]],
+    role:     [[v => ["super_admin", "manager", "agent", "user"].includes(v), "Pilih role yang benar"]]
+  },
   ticket: {
     title:       [[isRequired, "Judul wajib diisi"], [v => v.trim().length <= 200, "Judul maksimal 200 karakter"]],
     description: [[isRequired, "Deskripsi wajib diisi"], [v => v.trim().length >= 10, "Deskripsi minimal 10 karakter"]],
