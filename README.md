@@ -175,6 +175,11 @@ tavrena/
 │   └── js/ (api.js, validator.js, render.js, app.js)
 ├── mockup/               # mockup statis (HTML, CSS, JS, data dummy, logo)
 ├── app.py                # server Flask, endpoint /api/*, keluaran JSON
+├── backend/
+│   ├── auth.py           # API registrasi, login, konfirmasi email
+│   ├── roles.py          # middleware login dan pembatasan role
+│   ├── mailer.py         # kirim email konfirmasi (SMTP)
+│   └── db.py             # koneksi MySQL dan helper query
 ├── requirements.txt
 ├── Dockerfile            # image backend Flask
 ├── docker-compose.yml    # service app + db (MySQL)

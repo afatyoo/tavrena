@@ -5,6 +5,14 @@ function showAlert(message, type = "err") {
   if (box) box.innerHTML = message ? `<div class="alert-tv ${type}">${message}</div>` : "";
 }
 
+// Pesan hasil klik link konfirmasi email: ?verified=1 (berhasil) atau 0 (gagal)
+const verifiedStatus = new URLSearchParams(location.search).get("verified");
+if (verifiedStatus === "1") {
+  showAlert("Email berhasil dikonfirmasi. Silakan masuk.", "ok");
+} else if (verifiedStatus === "0") {
+  showAlert("Link konfirmasi tidak valid atau sudah dipakai. Daftar ulang atau hubungi admin.");
+}
+
 // Tombol LIHAT untuk menampilkan password
 document.querySelectorAll("[data-toggle-password]").forEach(btn => {
   btn.addEventListener("click", () => {
