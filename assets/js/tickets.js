@@ -147,6 +147,27 @@ function siapkanHalamanTiket() {
 
   // Urutan default: agent memakai antrean prioritas, role lain tiket terbaru
   daftarTiket.sort = pengguna().role === "agent" ? "prioritas" : "baru";
+
+  // Filter bisa dibawa dari halaman lain, mis. tickets.html?q=printer&status=Open
+  const awal = new URLSearchParams(location.search);
+  if (awal.get("q")) {
+    daftarTiket.q = awal.get("q").trim();
+    const cariAwal = document.getElementById("cari");
+    const cariAtasAwal = document.getElementById("cariAtas");
+    if (cariAwal) cariAwal.value = daftarTiket.q;
+    if (cariAtasAwal) cariAtasAwal.value = daftarTiket.q;
+  }
+  if (TAB_STATUS.some(([nilai]) => nilai === awal.get("status"))) {
+    daftarTiket.status = awal.get("status");
+  }
+  if (["High", "Medium", "Low"].includes(awal.get("severity"))) {
+    daftarTiket.severity = awal.get("severity");
+    const sev = document.getElementById("filterSeverity");
+    if (sev) sev.value = daftarTiket.severity;
+  }
+  if (["prioritas", "baru", "terlama"].includes(awal.get("sort"))) {
+    daftarTiket.sort = awal.get("sort");
+  }
   const pilihUrutan = document.getElementById("filterUrutan");
   if (pilihUrutan) pilihUrutan.value = daftarTiket.sort;
 
