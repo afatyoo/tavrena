@@ -11,6 +11,8 @@ if (verifiedStatus === "1") {
   showAlert("Email berhasil dikonfirmasi. Silakan masuk.", "ok");
 } else if (verifiedStatus === "0") {
   showAlert("Link konfirmasi tidak valid atau sudah dipakai. Daftar ulang atau hubungi admin.");
+} else if (new URLSearchParams(location.search).get("expired") === "1") {
+  showAlert("Sesi kamu sudah berakhir. Silakan masuk lagi.");
 }
 
 // Tombol LIHAT untuk menampilkan password

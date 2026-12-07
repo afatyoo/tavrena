@@ -13,5 +13,14 @@ async function apiRequest(path, method = 'GET', body = null) {
   } catch (e) {
     throw new Error(`Server membalas ${res.status} tanpa JSON`);
   }
+
+  // Session habis atau belum login: kembalikan ke halaman masuk.
+  // Endpoint /auth/* dikecualikan karena 401 di sana berarti password salah.
+  if (res.status === 401 && !path.startsWith("/auth/")) {
+    localStorage.removeItem("tv_user");
+    location.href = "index.html?expired=1";
+    throw new Error("Sesi berakhir, silakan masuk lagi");
+  }
+
   return data;
 }
