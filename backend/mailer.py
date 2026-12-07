@@ -1,9 +1,176 @@
 # Kirim email konfirmasi (issue #9)
 # Kalau SMTP_HOST kosong, link dicetak ke log supaya tetap bisa dites tanpa server email.
+#
+# Email dikirim sebagai multipart/alternative: versi teks biasa dan versi HTML
+# yang memakai warna serta bentuk yang sama dengan aplikasi (violet, lime,
+# hitam, garis putus-putus seperti potongan tiket).
 
 import os
 import smtplib
 from email.message import EmailMessage
+from email.utils import formataddr
+from html import escape
+
+# Palet sama dengan assets/css/style.css
+DARK = "#0A0A0D"
+WHITE = "#FEFFFC"
+VIOLET = "#8116E0"
+LIME = "#D0FF00"
+LINE = "#DEDED6"
+MUTE = "#6B6A76"
+PAPER = "#F2F2EC"
+
+
+def teks_konfirmasi(name, link):
+    return (
+        f"Halo {name},\n\n"
+        "Terima kasih sudah mendaftar di Tavrena.\n"
+        f"Buka link berikut untuk mengaktifkan akun kamu:\n\n{link}\n\n"
+        "Link ini hanya bisa dipakai satu kali. Kalau kamu tidak merasa mendaftar, "
+        "abaikan email ini dan akun tidak akan aktif.\n\n"
+        "Salam,\nTim Tavrena\n"
+    )
+
+
+def html_konfirmasi(name, link):
+    """HTML email dengan gaya yang sama seperti aplikasi.
+
+    Aturan yang dipegang: semua CSS inline, layout memakai tabel, tanpa font
+    atau gambar dari luar, supaya tampilannya tetap utuh di Gmail, Outlook,
+    dan aplikasi mail di ponsel.
+    """
+    nama = escape(name)
+    tautan = escape(link, quote=True)
+
+    return f"""<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konfirmasi akun Tavrena</title>
+</head>
+<body style="margin:0;padding:0;background:{PAPER};">
+<div style="display:none;font-size:1px;color:{PAPER};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+  Satu langkah lagi: aktifkan akun Tavrena kamu.
+</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{PAPER};padding:28px 12px;">
+  <tr>
+    <td align="center">
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+             style="max-width:560px;background:{WHITE};border:2px solid {DARK};">
+
+        <!-- kepala violet -->
+        <tr>
+          <td style="background:{VIOLET};padding:22px 26px;">
+            <span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;letter-spacing:6px;color:{WHITE};text-transform:uppercase;">
+              Tavrena
+            </span>
+          </td>
+        </tr>
+
+        <!-- judul -->
+        <tr>
+          <td style="padding:26px 26px 0 26px;">
+            <p style="margin:0 0 6px 0;font-family:'Courier New',monospace;font-size:11px;letter-spacing:1.5px;color:{MUTE};text-transform:uppercase;">
+              Konfirmasi akun
+            </p>
+            <h1 style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:28px;line-height:1.1;letter-spacing:-1px;color:{DARK};">
+              Buka tiket.<br><span style="color:{VIOLET};">Tutup</span> masalah.
+            </h1>
+          </td>
+        </tr>
+
+        <!-- isi -->
+        <tr>
+          <td style="padding:18px 26px 0 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:{DARK};">
+            <p style="margin:0 0 14px 0;">Halo {nama},</p>
+            <p style="margin:0 0 18px 0;">
+              Terima kasih sudah mendaftar di Tavrena. Klik tombol di bawah untuk
+              mengaktifkan akun kamu, lalu masuk dan kirim tiket pertama.
+            </p>
+          </td>
+        </tr>
+
+        <!-- tombol -->
+        <tr>
+          <td style="padding:0 26px 4px 26px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="background:{LIME};border:2px solid {DARK};">
+                  <a href="{tautan}"
+                     style="display:inline-block;padding:14px 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:{DARK};text-decoration:none;">
+                    Aktifkan akun
+                  </a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- potongan tiket: rincian -->
+        <tr>
+          <td style="padding:20px 26px 0 26px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="border-top:2px dashed {LINE};border-bottom:2px dashed {LINE};">
+              <tr>
+                <td style="padding:12px 0;font-family:'Courier New',monospace;font-size:12px;color:{MUTE};width:45%;">
+                  Status akun
+                </td>
+                <td style="padding:12px 0;font-family:'Courier New',monospace;font-size:12px;color:{DARK};">
+                  <span style="display:inline-block;padding:3px 8px;background:{VIOLET};color:{WHITE};font-weight:bold;letter-spacing:1px;">
+                    MENUNGGU KONFIRMASI
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:0 0 12px 0;font-family:'Courier New',monospace;font-size:12px;color:{MUTE};">
+                  Link berlaku
+                </td>
+                <td style="padding:0 0 12px 0;font-family:'Courier New',monospace;font-size:12px;color:{DARK};">
+                  satu kali pakai
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- tautan cadangan -->
+        <tr>
+          <td style="padding:16px 26px 0 26px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:{MUTE};">
+            <p style="margin:0 0 6px 0;">Kalau tombolnya tidak bisa diklik, salin alamat ini ke browser:</p>
+            <p style="margin:0;font-family:'Courier New',monospace;font-size:12px;color:{VIOLET};word-break:break-all;">
+              {tautan}
+            </p>
+          </td>
+        </tr>
+
+        <!-- catatan -->
+        <tr>
+          <td style="padding:20px 26px 26px 26px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:{MUTE};">
+            Kalau kamu tidak merasa mendaftar, abaikan email ini. Akun tidak akan aktif
+            sebelum link di atas dibuka.
+          </td>
+        </tr>
+
+        <!-- kaki -->
+        <tr>
+          <td style="background:{DARK};padding:16px 26px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:1px;color:#B9B8C2;">
+            TAVRENA &middot; SISTEM TIKET SUPPORT &middot; EMAIL OTOMATIS, JANGAN DIBALAS
+          </td>
+        </tr>
+      </table>
+
+      <p style="margin:14px 0 0 0;font-family:'Courier New',monospace;font-size:11px;color:{MUTE};">
+        Tavrena &middot; buka tiket, tutup masalah
+      </p>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>"""
 
 
 def send_verification(to_email, name, link):
@@ -14,12 +181,10 @@ def send_verification(to_email, name, link):
 
     msg = EmailMessage()
     msg["Subject"] = "Konfirmasi akun Tavrena"
-    msg["From"] = os.getenv("SMTP_FROM", "Tavrena <no-reply@tavrena.test>")
+    msg["From"] = formataddr(("Tavrena", os.getenv("SMTP_FROM_ADDRESS", "no-reply@tavrena.afatyo.web.id")))
     msg["To"] = to_email
-    msg.set_content(
-        f"Halo {name},\n\n"
-        f"Klik link berikut untuk mengaktifkan akun Tavrena kamu:\n{link}\n\n"
-        "Kalau kamu tidak merasa mendaftar, abaikan email ini.\n")
+    msg.set_content(teks_konfirmasi(name, link))
+    msg.add_alternative(html_konfirmasi(name, link), subtype="html")
 
     with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=15) as smtp:
         smtp.starttls()
