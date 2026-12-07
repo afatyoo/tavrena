@@ -1,6 +1,7 @@
 # Koneksi MySQL dan helper query (issue #24)
 # Semua query memakai parameter %s supaya aman dari SQL injection.
 
+import datetime
 import os
 import time
 
@@ -13,7 +14,7 @@ def get_connection(retries=10, delay=3):
     last_error = None
     for _ in range(retries):
         try:
-            return mysql.connector.connect(
+            conn = mysql.connector.connect(
                 host=os.getenv("DB_HOST", "localhost"),
                 port=int(os.getenv("DB_PORT", "3306")),
                 user=os.getenv("DB_USER", "root"),
@@ -22,6 +23,10 @@ def get_connection(retries=10, delay=3):
                 charset="utf8mb4",
                 collation="utf8mb4_unicode_ci",
             )
+            # Semua waktu dibaca sebagai UTC, jadi created_at bisa dikirim ke
+            # browser dalam ISO 8601 dan dihitung mundur dengan benar (WIB = +7).
+            conn.cursor().execute("SET time_zone = '+00:00'")
+            return conn
         except mysql.connector.Error as e:
             last_error = e
             time.sleep(delay)
@@ -53,10 +58,19 @@ def execute(sql, params=()):
 
 
 def to_json(row):
-    """Ubah datetime jadi string ISO supaya bisa dikirim sebagai JSON."""
+    """Ubah datetime jadi string ISO 8601 UTC supaya bisa dikirim sebagai JSON.
+    Contoh: 2026-12-07T13:42:11Z. Browser tinggal new Date() untuk menghitung
+    "3 jam lalu" tanpa perlu tahu zona waktu server."""
     if row is None:
         return None
     out = {}
     for key, value in row.items():
-        out[key] = value.isoformat(sep=" ") if hasattr(value, "isoformat") else value
+        if isinstance(value, datetime.datetime):
+            out[key] = value.strftime("%Y-%m-%dT%H:%M:%SZ")
+        elif isinstance(value, datetime.date):
+            out[key] = value.isoformat()
+        elif isinstance(value, datetime.timedelta):
+            out[key] = str(value)
+        else:
+            out[key] = value
     return out
