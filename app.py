@@ -13,6 +13,9 @@ app = Flask(__name__, static_folder=None)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret-ganti")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# Di server yang sudah HTTPS, cookie session hanya boleh dikirim lewat HTTPS
+# supaya tidak bisa dicuri kalau ada permintaan http biasa.
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("SESSION_COOKIE_SECURE", "0") == "1"
 
 
 @app.get("/")

@@ -44,6 +44,7 @@ Email harus unik per tenant. Pendaftar baru otomatis masuk role `user` di tenant
 ## 4. Session
 
 - Disimpan di cookie Flask (`HttpOnly`, `SameSite=Lax`).
+- Di produksi (HTTPS) set `SESSION_COOKIE_SECURE=1` agar cookie hanya dikirim lewat HTTPS
 - `session.clear()` dipanggil sebelum login supaya session lama tidak bisa dipakai ulang (session fixation).
 - Logout mengosongkan session, sehingga `/api/auth/me` berikutnya membalas 401.
 
