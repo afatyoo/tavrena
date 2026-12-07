@@ -8,8 +8,20 @@ function esc(nilai) {
   return String(nilai ?? "").replace(/[&<>"']/g, c => ESC_MAP[c]);
 }
 
-function sevBadge(severity) {
+const LABEL_IMPACT = {
+  Low: "Sedikit mengganggu",
+  Medium: "Menghambat pekerjaan",
+  High: "Tidak bisa bekerja sama sekali",
+};
+
+// Severity baru final setelah agent/manager melakukan triase
+function sevBadge(severity, sudahDinilai = true) {
+  if (!sudahDinilai) return '<span class="sev sev-Unset">Belum dinilai</span>';
   return `<span class="sev sev-${esc(severity)}">${esc(severity)}</span>`;
+}
+
+function labelImpact(impact) {
+  return LABEL_IMPACT[impact] || "";
 }
 
 function stBadge(status) {
@@ -48,7 +60,7 @@ function kartuTiket(t) {
     </div>
     <div class="fw-semibold my-1">${esc(t.title)}</div>
     <div class="d-flex justify-content-between align-items-center small gap-2">
-      ${sevBadge(t.severity)}
+      ${sevBadge(t.severity, t.is_triaged)}
       <span class="text-muted text-truncate">${agent} &middot; ${waktuRelatif(t.created_at)}</span>
     </div>
   </div>`;
@@ -65,7 +77,7 @@ function barisTiket(t) {
       <div class="fw-semibold">${esc(t.title)}</div>
       <div class="small text-muted">${esc(t.creator.name)} &middot; ${waktuRelatif(t.created_at)}</div>
     </td>
-    <td>${sevBadge(t.severity)}</td>
+    <td>${sevBadge(t.severity, t.is_triaged)}</td>
     <td>${stBadge(t.status)}</td>
     <td class="small d-none d-md-table-cell">${agent}</td>
     <td class="text-end d-none d-md-table-cell"><i class="bi bi-chevron-right text-muted"></i></td>

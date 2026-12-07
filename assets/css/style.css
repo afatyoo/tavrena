@@ -72,6 +72,7 @@ h6{font-size:1.05rem}
 .sev-High{color:var(--high);border:1.5px solid var(--high)}
 .sev-Medium{color:var(--medium);border:1.5px solid var(--medium)}
 .sev-Low{color:var(--dark);background:var(--lime);border:1.5px solid var(--lime)}
+.sev-Unset{color:var(--mute);border:1.5px dashed var(--line);background:transparent}
 .st-Open{background:var(--violet);color:var(--white)}
 .st-Pending{background:#FFB020;color:var(--dark)}
 .st-Complete{background:var(--lime);color:var(--dark)}

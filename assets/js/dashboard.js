@@ -30,6 +30,7 @@ function gambarRingkasan(stats) {
   const tinggi = stats.per_severity.High || 0;
   const sedang = stats.per_severity.Medium || 0;
   const rendah = stats.per_severity.Low || 0;
+  const belum = stats.belum_dinilai || 0;
 
   const donut = document.getElementById("donut");
   if (donut) {
@@ -38,24 +39,34 @@ function gambarRingkasan(stats) {
     } else {
       const batasHigh = (tinggi / total) * 100;
       const batasMedium = batasHigh + (sedang / total) * 100;
+      const batasLow = batasMedium + (rendah / total) * 100;
       donut.style.background =
         `conic-gradient(var(--tv-high) 0 ${batasHigh}%, ` +
         `var(--tv-medium) ${batasHigh}% ${batasMedium}%, ` +
-        `var(--tv-low) ${batasMedium}% 100%)`;
+        `var(--tv-low) ${batasMedium}% ${batasLow}%, ` +
+        `var(--line) ${batasLow}% 100%)`;
     }
   }
   isiAngka("donutTotal", total);
 
   const legenda = document.getElementById("legendaSeverity");
   if (legenda) {
-    legenda.innerHTML = ["High", "Medium", "Low"].map(sev => {
+    const baris = ["High", "Medium", "Low"].map(sev => {
       const jumlah = stats.per_severity[sev] || 0;
       const persen = total ? Math.round((jumlah / total) * 100) : 0;
       return `<div class="d-flex align-items-center gap-2">
         ${sevBadge(sev)}
         <span class="text-muted">${jumlah} tiket (${persen}%)</span>
       </div>`;
-    }).join("");
+    });
+    if (belum) {
+      const persen = total ? Math.round((belum / total) * 100) : 0;
+      baris.push(`<div class="d-flex align-items-center gap-2">
+        ${sevBadge("Medium", false)}
+        <span class="text-muted">${belum} tiket (${persen}%) menunggu triase</span>
+      </div>`);
+    }
+    legenda.innerHTML = baris.join("");
   }
 }
 

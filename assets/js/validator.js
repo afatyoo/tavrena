@@ -39,10 +39,12 @@ const RULES = {
     password: [[isRequired, "Password wajib diisi"], [isValidPassword, "Minimal 8 karakter, ada huruf dan angka"]],
     role:     [[v => ["super_admin", "manager", "agent", "user"].includes(v), "Pilih role yang benar"]]
   },
+  // Severity tidak lagi dipilih user: user hanya memberi tingkat gangguan
+  // sebagai konteks, agent atau manager yang menetapkan severity final.
   ticket: {
     title:       [[isRequired, "Judul wajib diisi"], [v => v.trim().length <= 200, "Judul maksimal 200 karakter"]],
     description: [[isRequired, "Deskripsi wajib diisi"], [v => v.trim().length >= 10, "Deskripsi minimal 10 karakter"]],
-    severity:    [[isValidSeverity, "Pilih severity: High, Medium, atau Low"]]
+    impact:      [[v => !v || isValidSeverity(v), "Tingkat gangguan tidak dikenal"]]
   }
 };
 

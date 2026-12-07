@@ -31,6 +31,11 @@ function bolehUbahStatus() {
   return user.role === "agent" && detail.tiket && detail.tiket.assigned_to === user.id;
 }
 
+// Triase severity: agent pemilik tiket, manager, dan super admin
+function bolehNilaiSeverity() {
+  return orangStaf();
+}
+
 function tampilAlertDetail(pesan, jenis = "err") {
   const kotak = document.getElementById("alertDetail");
   if (kotak) kotak.innerHTML = pesan ? `<div class="alert-tv ${jenis}">${esc(pesan)}</div>` : "";
@@ -48,16 +53,26 @@ function gambarKepala() {
   document.getElementById("jejakTiket").innerHTML =
     `#${t.id} &middot; dibuat ${waktuRelatif(t.created_at)} oleh ${esc(t.creator.name)}`;
   document.getElementById("judulTiket").textContent = t.title;
-  document.getElementById("badgeTiket").innerHTML = `${sevBadge(t.severity)} ${stBadge(t.status)}`;
+  document.getElementById("badgeTiket").innerHTML = `${sevBadge(t.severity, t.is_triaged)} ${stBadge(t.status)}`;
   document.getElementById("deskripsiTiket").textContent = t.description;
 
   const agent = t.agent ? esc(t.agent.name) : "belum di-assign";
   document.getElementById("infoAgent").innerHTML =
     `<i class="bi bi-person-badge"></i> Ditangani: ${agent}`;
 
+  const bagianTriase = [];
+  if (t.impact) bagianTriase.push(`Gangguan dilaporkan: ${esc(labelImpact(t.impact))}`);
+  if (t.is_triaged) {
+    bagianTriase.push(`Dinilai ${esc(t.triager ? t.triager.name : "agent")}`);
+  } else {
+    bagianTriase.push("Severity belum dinilai");
+  }
+  document.getElementById("infoTriase").textContent = bagianTriase.join(" · ");
+
   // Pemilik tiket hanya bisa membalas, jadi tombol status dan assign disembunyikan
   document.getElementById("panelAksi").classList.toggle("d-none", !orangStaf());
   gambarTombolStatus();
+  gambarTombolSeverity();
   gambarPilihAgent();
 }
 
@@ -73,6 +88,44 @@ function gambarTombolStatus() {
   wadah.innerHTML = tujuan.map(s => `
     <button class="btn ${s === "Complete" ? "btn-tv" : "btn-light"} btn-sm"
             data-status="${s}">${labelTransisi(t.status, s)}</button>`).join("");
+}
+
+function gambarTombolSeverity() {
+  const wadah = document.getElementById("tombolSeverity");
+  const kolom = document.getElementById("kolomSeverity");
+  if (!wadah || !kolom) return;
+
+  if (!bolehNilaiSeverity()) {
+    kolom.classList.add("d-none");
+    return;
+  }
+  kolom.classList.remove("d-none");
+
+  const t = detail.tiket;
+  wadah.innerHTML = ["High", "Medium", "Low"].map(sev => {
+    const aktif = t.is_triaged && t.severity === sev;
+    return `<button class="btn btn-sm ${aktif ? "btn-tv" : "btn-light"}" data-severity="${sev}">${sev}</button>`;
+  }).join("") + (t.is_triaged ? "" :
+    '<span class="small text-muted align-self-center ms-1">belum dinilai</span>');
+}
+
+async function nilaiSeverity(sev) {
+  const tombol = document.querySelectorAll("#tombolSeverity button");
+  tombol.forEach(b => (b.disabled = true));
+  try {
+    const res = await apiRequest(`/tickets/${ID_TIKET}/severity`, "PATCH", { severity: sev });
+    if (res.status === "success") {
+      detail.tiket = res.ticket;
+      tampilAlertDetail(res.message, "ok");
+      await muatDetail();
+    } else {
+      tampilAlertDetail(res.message || "Severity gagal ditetapkan.");
+    }
+  } catch (err) {
+    tampilAlertDetail("Tidak bisa terhubung ke server.");
+  } finally {
+    tombol.forEach(b => (b.disabled = false));
+  }
 }
 
 async function gambarPilihAgent() {
@@ -250,6 +303,11 @@ async function hapusTiket() {
 document.getElementById("tombolStatus")?.addEventListener("click", e => {
   const tombol = e.target.closest("[data-status]");
   if (tombol) ubahStatus(tombol.dataset.status);
+});
+
+document.getElementById("tombolSeverity")?.addEventListener("click", e => {
+  const tombol = e.target.closest("[data-severity]");
+  if (tombol) nilaiSeverity(tombol.dataset.severity);
 });
 
 document.getElementById("formBalasan")?.addEventListener("submit", kirimBalasan);
