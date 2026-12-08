@@ -173,6 +173,94 @@ def html_konfirmasi(name, link):
 </html>"""
 
 
+def html_reset_password(nama, tautan, berlaku_menit):
+    """Email tautan atur ulang password, satu tema dengan email lain."""
+    return f"""<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atur ulang password Tavrena</title></head>
+<body style="margin:0;padding:0;background:{PAPER};">
+<div style="display:none;font-size:1px;color:{PAPER};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+  Tautan atur ulang password Tavrena, berlaku {berlaku_menit} menit.
+</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{PAPER};padding:28px 12px;">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+           style="max-width:560px;background:{WHITE};border:2px solid {DARK};">
+      <tr><td style="background:{VIOLET};padding:22px 26px;">
+        <span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;letter-spacing:6px;color:{WHITE};text-transform:uppercase;">Tavrena</span>
+      </td></tr>
+      <tr><td style="padding:26px 26px 0 26px;">
+        <p style="margin:0 0 6px 0;font-family:'Courier New',monospace;font-size:11px;letter-spacing:1.5px;color:{MUTE};text-transform:uppercase;">Atur ulang password</p>
+        <h1 style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:26px;line-height:1.1;letter-spacing:-1px;color:{DARK};">
+          Kunci baru,<br><span style="color:{VIOLET};">akses lagi.</span>
+        </h1>
+      </td></tr>
+      <tr><td style="padding:18px 26px 0 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:{DARK};">
+        <p style="margin:0 0 14px 0;">Halo {escape(nama)},</p>
+        <p style="margin:0 0 18px 0;">
+          Kami menerima permintaan untuk mengatur ulang password akun Tavrena kamu.
+          Klik tombol di bawah untuk membuat password baru.
+        </p>
+      </td></tr>
+      <tr><td style="padding:0 26px 4px 26px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="background:{LIME};border:2px solid {DARK};">
+            <a href="{escape(tautan, quote=True)}" style="display:inline-block;padding:14px 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:{DARK};text-decoration:none;">Buat password baru</a>
+          </td></tr></table>
+      </td></tr>
+      <tr><td style="padding:20px 26px 0 26px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="border-top:2px dashed {LINE};border-bottom:2px dashed {LINE};">
+          <tr><td style="padding:12px 0;font-family:'Courier New',monospace;font-size:12px;color:{MUTE};width:45%;">Berlaku</td>
+              <td style="padding:12px 0;font-family:'Courier New',monospace;font-size:12px;color:{DARK};">{berlaku_menit} menit sejak email ini dikirim</td></tr>
+          <tr><td style="padding:0 0 12px 0;font-family:'Courier New',monospace;font-size:12px;color:{MUTE};">Dipakai</td>
+              <td style="padding:0 0 12px 0;font-family:'Courier New',monospace;font-size:12px;color:{DARK};">satu kali saja</td></tr>
+        </table>
+      </td></tr>
+      <tr><td style="padding:16px 26px 0 26px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:{MUTE};">
+        <p style="margin:0 0 6px 0;">Kalau tombolnya tidak bisa diklik, salin alamat ini ke browser:</p>
+        <p style="margin:0;font-family:'Courier New',monospace;font-size:12px;color:{VIOLET};word-break:break-all;">{escape(tautan, quote=True)}</p>
+      </td></tr>
+      <tr><td style="padding:18px 26px 26px 26px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:{MUTE};">
+        Kalau kamu tidak meminta pengaturan ulang password, abaikan email ini.
+        Password lama tetap berlaku dan tidak ada yang berubah.
+      </td></tr>
+      <tr><td style="background:{DARK};padding:16px 26px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:1px;color:#B9B8C2;">
+        TAVRENA &middot; SISTEM TIKET SUPPORT &middot; EMAIL OTOMATIS, JANGAN DIBALAS
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>"""
+
+
+def kirim_reset_password(to_email, nama, tautan, berlaku_menit=60):
+    """Kirim tautan atur ulang password."""
+    host = os.getenv("SMTP_HOST")
+    if not host:
+        print(f"[mailer] Link reset password untuk {to_email}: {tautan}", flush=True)
+        return False
+
+    msg = EmailMessage()
+    msg["Subject"] = "Atur ulang password Tavrena"
+    msg["From"] = formataddr(("Tavrena", os.getenv("SMTP_FROM_ADDRESS", "no-reply@tavrena.afatyo.web.id")))
+    msg["To"] = to_email
+    msg.set_content(
+        f"Halo {nama},\n\n"
+        f"Buka link berikut untuk membuat password baru (berlaku {berlaku_menit} menit):\n"
+        f"{tautan}\n\n"
+        "Kalau kamu tidak meminta pengaturan ulang password, abaikan email ini.\n")
+    msg.add_alternative(html_reset_password(nama, tautan, berlaku_menit), subtype="html")
+
+    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=15) as smtp:
+        smtp.starttls()
+        if os.getenv("SMTP_USER"):
+            smtp.login(os.getenv("SMTP_USER"), os.getenv("SMTP_PASSWORD", ""))
+        smtp.send_message(msg)
+    return True
+
+
 def html_pemberitahuan(judul, ringkas, nama_tiket, tautan, nama):
     """Email pemberitahuan perubahan tiket, memakai gaya yang sama."""
     return f"""<!DOCTYPE html>

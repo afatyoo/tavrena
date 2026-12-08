@@ -174,7 +174,7 @@ tavrena/
 │   ├── css/style.css
 │   └── js/ (api.js, validator.js, render.js, layout.js,
 │            app.js, tickets.js, detail.js, dashboard.js,
-│            users.js, profile.js, notifications.js)
+│            users.js, profile.js, notifications.js, reset.js)
 ├── mockup/               # mockup statis (HTML, CSS, JS, data dummy, logo)
 ├── app.py                # server Flask, endpoint /api/*, keluaran JSON
 ├── backend/
@@ -187,6 +187,7 @@ tavrena/
 │   ├── attachments.py    # API unggah dan unduh lampiran
 │   ├── storage.py        # penyimpanan file lampiran
 │   ├── ratelimit.py      # pembatasan percobaan login
+│   ├── reset.py          # lupa password lewat email
 │   ├── assign.py         # algoritma prioritas antrean dan auto assign
 │   ├── roles.py          # middleware login dan pembatasan role
 │   ├── mailer.py         # kirim email konfirmasi (SMTP)
@@ -197,7 +198,8 @@ tavrena/
 │   ├── api_profile_test.py     # uji API profil akun
 │   ├── api_notifications_test.py  # uji API notifikasi
 │   ├── api_attachments_test.py  # uji API lampiran
-│   └── api_ratelimit_test.py    # uji rate limit login
+│   ├── api_ratelimit_test.py    # uji rate limit login
+│   └── api_reset_test.py        # uji lupa password
 ├── scripts/buat_super_admin.py # buat atau ubah akun super admin
 ├── requirements.txt
 ├── Dockerfile            # image backend Flask
