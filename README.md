@@ -184,6 +184,8 @@ tavrena/
 │   ├── users.py          # API kelola user dan role (super admin)
 │   ├── profile.py        # API profil akun sendiri
 │   ├── notifications.py  # API notifikasi dalam aplikasi
+│   ├── attachments.py    # API unggah dan unduh lampiran
+│   ├── storage.py        # penyimpanan file lampiran
 │   ├── assign.py         # algoritma prioritas antrean dan auto assign
 │   ├── roles.py          # middleware login dan pembatasan role
 │   ├── mailer.py         # kirim email konfirmasi (SMTP)
@@ -192,7 +194,8 @@ tavrena/
 │   ├── api_tickets_test.py     # uji API tiket, pesan, dan status
 │   ├── api_users_test.py       # uji API kelola user dan role
 │   ├── api_profile_test.py     # uji API profil akun
-│   └── api_notifications_test.py  # uji API notifikasi
+│   ├── api_notifications_test.py  # uji API notifikasi
+│   └── api_attachments_test.py  # uji API lampiran
 ├── scripts/buat_super_admin.py # buat atau ubah akun super admin
 ├── requirements.txt
 ├── Dockerfile            # image backend Flask

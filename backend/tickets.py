@@ -7,6 +7,7 @@ from flask import Blueprint, g, jsonify, request
 
 from .assign import URUTAN_PRIORITAS, beban_agent, pilih_agent
 from .notifications import beri_tahu_tiket, kirim
+from .storage import hapus_semua_tiket
 from .db import execute, query, to_json
 from .roles import login_required
 
@@ -378,6 +379,9 @@ def hapus_tiket(ticket_id):
     if not row:
         return jsonify(status="error", message="Tiket tidak ditemukan"), 404
 
-    # Pesan ikut terhapus lewat ON DELETE CASCADE di database/schema.sql
+    # File lampiran harus dihapus lebih dulu: setelah baris tiket dihapus,
+    # baris lampiran ikut hilang lewat ON DELETE CASCADE sehingga nama file
+    # di disk tidak bisa diketahui lagi dan menjadi sampah.
+    hapus_semua_tiket(ticket_id)
     execute("DELETE FROM tickets WHERE id = %s AND tenant_id = %s", (ticket_id, user["tenant_id"]))
     return jsonify(status="success", message="Tiket dihapus")

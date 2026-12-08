@@ -62,6 +62,21 @@
         </div>
       </section>
 
+      <section class="glass p-3 p-lg-4 mb-3">
+        <h2 class="h6 fw-bold mb-0">Lampiran</h2>
+        <p class="text-muted small mb-3">Gambar atau PDF, maksimal 5 MB per file</p>
+
+        <div id="daftarLampiran" class="d-flex flex-column gap-2 mb-3"></div>
+
+        <form id="formLampiran" class="d-flex flex-wrap gap-2 align-items-center" enctype="multipart/form-data">
+          <input id="berkasLampiran" type="file" class="form-control form-control-sm"
+                 accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" style="max-width:320px">
+          <button id="tombolUnggah" type="submit" class="btn btn-light btn-sm px-3">
+            <i class="bi bi-paperclip"></i> Unggah
+          </button>
+        </form>
+      </section>
+
       <section class="glass p-3 p-lg-4">
         <h2 class="h6 fw-bold mb-0">Riwayat Pesan</h2>
         <p class="text-muted small mb-2">Percakapan antara pembuat tiket dan agent</p>

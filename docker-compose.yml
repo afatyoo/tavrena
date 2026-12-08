@@ -10,6 +10,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - uploads:/data/uploads
     restart: unless-stopped
   db:
     image: mysql:8.0
@@ -30,3 +32,4 @@ services:
     restart: unless-stopped
 volumes:
   db_data:
+  uploads:

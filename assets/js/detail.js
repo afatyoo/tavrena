@@ -7,7 +7,7 @@ const TRANSISI_STATUS = {
 };
 
 const ID_TIKET = new URLSearchParams(location.search).get("id");
-const detail = { tiket: null, pesan: [], memuat: false };
+const detail = { tiket: null, pesan: [], lampiran: [], memuat: false };
 
 function pengguna() {
   try {
@@ -179,9 +179,112 @@ function gambarThread() {
   catatan.classList.toggle("d-none", !selesai);
 }
 
+function gambarLampiran() {
+  const wadah = document.getElementById("daftarLampiran");
+  if (!wadah) return;
+
+  if (!detail.lampiran.length) {
+    wadah.innerHTML = '<div class="empty">Belum ada lampiran</div>';
+    return;
+  }
+
+  wadah.innerHTML = detail.lampiran.map(a => {
+    const gambar = a.mime.startsWith("image/");
+    const isi = gambar
+      ? `<a href="${a.url}" target="_blank" rel="noopener" class="lampiran-gambar">
+           <img src="${a.url}" alt="${esc(a.nama_asli)}" loading="lazy">
+         </a>`
+      : `<a href="${a.url}" target="_blank" rel="noopener" class="lampiran-ikon">
+           <i class="bi bi-file-earmark-pdf"></i>
+         </a>`;
+    return `<div class="lampiran-kartu">
+      ${isi}
+      <div class="lampiran-meta">
+        <a href="${a.url}" target="_blank" rel="noopener" class="text-truncate d-block small fw-semibold">${esc(a.nama_asli)}</a>
+        <span class="text-muted" style="font-family:var(--mono);font-size:.68rem">
+          ${a.ukuran_kb} KB &middot; ${esc(a.pengunggah)} &middot; ${waktuRelatif(a.created_at)}
+        </span>
+      </div>
+      ${bolehHapusLampiran(a)
+        ? `<button class="btn btn-light btn-sm" data-hapus-lampiran="${a.id}" title="Hapus lampiran"><i class="bi bi-x-lg"></i></button>`
+        : ""}
+    </div>`;
+  }).join("");
+
+  wadah.querySelectorAll("[data-hapus-lampiran]").forEach(tombol => {
+    tombol.addEventListener("click", () => hapusLampiran(tombol.dataset.hapusLampiran));
+  });
+}
+
+function bolehHapusLampiran(a) {
+  const user = pengguna();
+  if (pengelola()) return detail.tiket.status !== "Complete";
+  return a.pengunggah === user.name && detail.tiket.status !== "Complete";
+}
+
+async function unggahLampiran(e) {
+  e.preventDefault();
+  const input = document.getElementById("berkasLampiran");
+  if (!input || !input.files.length) {
+    tampilAlertDetail("Pilih file dulu.");
+    return;
+  }
+
+  const berkas = input.files[0];
+  const batas = 5 * 1024 * 1024;
+  if (berkas.size > batas) {
+    tampilAlertDetail("Ukuran file maksimal 5 MB.");
+    return;
+  }
+
+  const form = new FormData();
+  form.append("file", berkas);
+
+  const tombol = document.getElementById("tombolUnggah");
+  tombol.disabled = true;
+  try {
+    const res = await fetch(`/api/tickets/${ID_TIKET}/attachments`, {
+      method: "POST", body: form, credentials: "same-origin",
+    });
+    const data = await res.json();
+    if (data.status === "success") {
+      input.value = "";
+      tampilAlertDetail(data.message, "ok");
+      await muatDetail();
+    } else {
+      tampilAlertDetail(data.message || "Lampiran gagal diunggah.");
+    }
+  } catch (err) {
+    tampilAlertDetail("Tidak bisa terhubung ke server.");
+  } finally {
+    tombol.disabled = false;
+  }
+}
+
+async function hapusLampiran(id) {
+  const setuju = await konfirmasi({
+    judul: "Hapus lampiran?",
+    pesan: "Lampiran ini akan dihapus dari tiket dan tidak bisa dikembalikan.",
+    tombolOk: "Hapus",
+  });
+  if (!setuju) return;
+  try {
+    const res = await apiRequest(`/attachments/${id}`, "DELETE");
+    if (res.status === "success") {
+      tampilAlertDetail(res.message, "ok");
+      await muatDetail();
+    } else {
+      tampilAlertDetail(res.message || "Lampiran gagal dihapus.");
+    }
+  } catch (err) {
+    tampilAlertDetail("Tidak bisa terhubung ke server.");
+  }
+}
+
 function gambarDetail() {
   gambarKepala();
   gambarThread();
+  gambarLampiran();
 
   const hapus = document.getElementById("tombolHapus");
   if (hapus) hapus.classList.toggle("d-none", !pengelola());
@@ -200,6 +303,14 @@ async function muatDetail() {
     }
     detail.tiket = res.ticket;
     detail.pesan = res.messages;
+
+    try {
+      const lampiran = await apiRequest(`/tickets/${ID_TIKET}/attachments`);
+      detail.lampiran = lampiran.status === "success" ? lampiran.attachments : [];
+    } catch (e) {
+      detail.lampiran = [];
+    }
+
     document.getElementById("isiTiket").classList.remove("d-none");
     gambarDetail();
   } catch (e) {
@@ -311,6 +422,8 @@ document.getElementById("tombolSeverity")?.addEventListener("click", e => {
 });
 
 document.getElementById("formBalasan")?.addEventListener("submit", kirimBalasan);
+
+document.getElementById("formLampiran")?.addEventListener("submit", unggahLampiran);
 
 document.getElementById("pilihAgent")?.addEventListener("change", e => assignAgent(e.target.value));
 
