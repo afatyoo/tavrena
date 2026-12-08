@@ -42,7 +42,7 @@ h6{font-size:1.05rem}
 .sidebar .nav-link:hover{border-color:var(--line);transform:translateX(3px)}
 .sidebar .nav-link.active{background:var(--lime);color:var(--dark);border-color:var(--dark)!important;font-weight:800;border-color:var(--lime);box-shadow:4px 4px 0 var(--violet)}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:24px 28px 40px}
-.topbar{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+.topbar{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;position:relative;z-index:30}
 .topbar>.glass{padding:14px 20px}
 .greet .fw-semibold{font-size:1.35rem;font-weight:800!important;letter-spacing:-.03em}
 .greet .text-muted{font-family:var(--mono);font-size:.78rem!important}
@@ -126,6 +126,19 @@ h6{font-size:1.05rem}
 .modal-content{background:var(--ink-2);border:1.5px solid var(--paper);border-radius:4px;box-shadow:8px 8px 0 var(--violet)}
 .modal-header h5{font-weight:800;letter-spacing:-.03em;font-size:1.5rem}
 .bg-white{background:var(--ink)!important}
+
+/* ---------- notifikasi ---------- */
+.notif-jumlah{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;background:var(--high);color:var(--white);font-family:var(--mono);font-size:.62rem;font-weight:700;border-radius:9px;border:1.5px solid var(--white);line-height:1}
+.panel-notif{position:absolute;right:0;top:calc(100% + 8px);width:330px;max-width:calc(100vw - 28px);z-index:40;box-shadow:8px 8px 0 var(--violet);overflow:hidden}
+.notif-isi{max-height:360px;overflow:auto;border-top:1.5px dashed var(--line)}
+.notif-baris{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1.5px dashed var(--line);padding:11px 14px;color:var(--paper)}
+.notif-baris:hover{background:var(--ink-3)}
+.notif-baris.belum{background:#FFFDF0;box-shadow:inset 4px 0 0 var(--lime)}
+.notif-baris.belum:hover{background:#FFF8DC}
+.notif-baris:last-child{border-bottom:0}
+@media (max-width:575.98px){
+  .panel-notif{width:calc(100vw - 28px);right:-6px}
+}
 
 /* ---------- charts ---------- */
 .donut{width:180px;height:180px;border-radius:50%!important;position:relative;flex-shrink:0}

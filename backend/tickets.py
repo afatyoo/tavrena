@@ -6,6 +6,7 @@
 from flask import Blueprint, g, jsonify, request
 
 from .assign import URUTAN_PRIORITAS, beban_agent, pilih_agent
+from .notifications import beri_tahu_tiket, kirim
 from .db import execute, query, to_json
 from .roles import login_required
 
@@ -235,6 +236,9 @@ def buat_tiket():
     pesan = "Tiket dibuat"
     if row["agent_name"]:
         pesan = f"Tiket dibuat dan di-assign ke {row['agent_name']}"
+        kirim(row["assigned_to"], user["tenant_id"], "assign",
+              "Tiket baru untukmu",
+              f"#{row['id']} {row['title'][:80]}", row["id"], email=False)
     return jsonify(status="success", message=pesan, ticket=ticket_json(row)), 201
 
 
@@ -318,6 +322,10 @@ def assign_tiket(ticket_id):
 
     row = ambil_tiket(ticket_id, user)
     pesan = f"Tiket di-assign ke {row['agent_name']}" if row["agent_name"] else "Tiket dilepas dari agent"
+    if agent_id:
+        kirim(agent_id, user["tenant_id"], "assign",
+              "Tiket di-assign kepadamu",
+              f"#{row['id']} {row['title'][:80]}", row["id"], email=False)
     return jsonify(status="success", message=pesan, ticket=ticket_json(row))
 
 
@@ -350,6 +358,9 @@ def nilai_severity(ticket_id):
         (severity, user["id"], ticket_id, user["tenant_id"]))
 
     row = ambil_tiket(ticket_id, user)
+    beri_tahu_tiket(row, user["id"], "triase",
+                    "Severity tiket sudah dinilai",
+                    f"#{row['id']} dinilai {severity} oleh {user['name']}")
     return jsonify(
         status="success",
         message=f"Severity ditetapkan {severity}",

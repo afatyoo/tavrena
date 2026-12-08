@@ -173,6 +173,78 @@ def html_konfirmasi(name, link):
 </html>"""
 
 
+def html_pemberitahuan(judul, ringkas, nama_tiket, tautan, nama):
+    """Email pemberitahuan perubahan tiket, memakai gaya yang sama."""
+    return f"""<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(judul)}</title></head>
+<body style="margin:0;padding:0;background:{PAPER};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{PAPER};padding:28px 12px;">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+           style="max-width:560px;background:{WHITE};border:2px solid {DARK};">
+      <tr><td style="background:{VIOLET};padding:20px 26px;">
+        <span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;letter-spacing:6px;color:{WHITE};text-transform:uppercase;">Tavrena</span>
+      </td></tr>
+      <tr><td style="padding:24px 26px 0 26px;">
+        <h1 style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.2;color:{DARK};letter-spacing:-0.5px;">
+          {escape(judul)}
+        </h1>
+      </td></tr>
+      <tr><td style="padding:14px 26px 0 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:{DARK};">
+        <p style="margin:0 0 12px 0;">Halo {escape(nama)},</p>
+        <p style="margin:0 0 16px 0;">{escape(ringkas)}</p>
+      </td></tr>
+      <tr><td style="padding:0 26px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="border-top:2px dashed {LINE};border-bottom:2px dashed {LINE};">
+          <tr><td style="padding:12px 0;font-family:'Courier New',monospace;font-size:12px;color:{MUTE};width:30%;">Tiket</td>
+              <td style="padding:12px 0;font-family:'Courier New',monospace;font-size:12px;color:{DARK};">{escape(nama_tiket)}</td></tr>
+        </table>
+      </td></tr>
+      <tr><td style="padding:20px 26px 4px 26px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="background:{LIME};border:2px solid {DARK};">
+            <a href="{escape(tautan, quote=True)}" style="display:inline-block;padding:13px 24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:{DARK};text-decoration:none;">Buka tiket</a>
+          </td></tr></table>
+      </td></tr>
+      <tr><td style="padding:18px 26px 24px 26px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:{MUTE};">
+        Email ini dikirim otomatis setiap ada perubahan pada tiket kamu.
+      </td></tr>
+      <tr><td style="background:{DARK};padding:14px 26px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:1px;color:#B9B8C2;">
+        TAVRENA &middot; SISTEM TIKET SUPPORT
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>"""
+
+
+def kirim_pemberitahuan(to_email, nama, judul, ringkas, nama_tiket, tautan):
+    """Kirim email pemberitahuan tiket. Gagal kirim tidak boleh menggagalkan API."""
+    if not to_email:
+        return False
+    host = os.getenv("SMTP_HOST")
+    if not host:
+        print(f"[mailer] Pemberitahuan untuk {to_email}: {judul} - {ringkas}", flush=True)
+        return False
+
+    msg = EmailMessage()
+    msg["Subject"] = f"[Tavrena] {judul}"
+    msg["From"] = formataddr(("Tavrena", os.getenv("SMTP_FROM_ADDRESS", "no-reply@tavrena.afatyo.web.id")))
+    msg["To"] = to_email
+    msg.set_content(f"Halo {nama},\n\n{judul}\n\n{ringkas}\n\nTiket: {nama_tiket}\n{tautan}\n")
+    msg.add_alternative(html_pemberitahuan(judul, ringkas, nama_tiket, tautan, nama), subtype="html")
+
+    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=15) as smtp:
+        smtp.starttls()
+        if os.getenv("SMTP_USER"):
+            smtp.login(os.getenv("SMTP_USER"), os.getenv("SMTP_PASSWORD", ""))
+        smtp.send_message(msg)
+    return True
+
+
 def send_verification(to_email, name, link):
     host = os.getenv("SMTP_HOST")
     if not host:

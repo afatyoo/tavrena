@@ -174,7 +174,7 @@ tavrena/
 │   ├── css/style.css
 │   └── js/ (api.js, validator.js, render.js, layout.js,
 │            app.js, tickets.js, detail.js, dashboard.js,
-│            users.js, profile.js)
+│            users.js, profile.js, notifications.js)
 ├── mockup/               # mockup statis (HTML, CSS, JS, data dummy, logo)
 ├── app.py                # server Flask, endpoint /api/*, keluaran JSON
 ├── backend/
@@ -183,6 +183,7 @@ tavrena/
 │   ├── messages.py       # API riwayat pesan dan transisi status
 │   ├── users.py          # API kelola user dan role (super admin)
 │   ├── profile.py        # API profil akun sendiri
+│   ├── notifications.py  # API notifikasi dalam aplikasi
 │   ├── assign.py         # algoritma prioritas antrean dan auto assign
 │   ├── roles.py          # middleware login dan pembatasan role
 │   ├── mailer.py         # kirim email konfirmasi (SMTP)
@@ -190,13 +191,17 @@ tavrena/
 ├── tests/
 │   ├── api_tickets_test.py     # uji API tiket, pesan, dan status
 │   ├── api_users_test.py       # uji API kelola user dan role
-│   └── api_profile_test.py     # uji API profil akun
+│   ├── api_profile_test.py     # uji API profil akun
+│   └── api_notifications_test.py  # uji API notifikasi
 ├── scripts/buat_super_admin.py # buat atau ubah akun super admin
 ├── requirements.txt
 ├── Dockerfile            # image backend Flask
 ├── docker-compose.yml    # service app + db (MySQL)
 ├── .env.example          # variabel DB, SMTP, secret
-├── database/schema.sql
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── migrations/     # migrasi untuk database yang sudah berisi data
 └── docs/                 # dokumen, flowchart, desain UI
 ```
 
