@@ -94,3 +94,12 @@ CREATE TABLE IF NOT EXISTS attachments (
   FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
   FOREIGN KEY (uploaded_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(150) NOT NULL,
+  ip VARCHAR(64) NOT NULL DEFAULT '',
+  dicoba_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_login_attempts_email (email, dicoba_pada),
+  KEY idx_login_attempts_ip (ip, dicoba_pada)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

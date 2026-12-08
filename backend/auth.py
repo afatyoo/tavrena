@@ -9,6 +9,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import execute, query
 from .mailer import send_verification
+from .ratelimit import catat_gagal, cek_batas, hapus_catatan_email
 from .roles import login_required
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -69,10 +70,23 @@ def login():
     data = request.get_json(silent=True) or {}
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
+    # Di belakang nginx, alamat asli pengunjung ada di X-Forwarded-For
+    ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+          or request.remote_addr or "")
+
+    # Batas diperiksa lebih dulu: percobaan yang sudah kelewat batas ditolak
+    # sebelum password diperiksa, termasuk kalau passwordnya kebetulan benar.
+    boleh, pesan = cek_batas(email, ip)
+    if not boleh:
+        return jsonify(status="error", message=pesan), 429
 
     user = query("SELECT * FROM users WHERE email=%s ORDER BY tenant_id LIMIT 1", (email,), one=True)
     if not user or not check_password_hash(user["password_hash"], password):
+        catat_gagal(email, ip)
         return jsonify(status="error", message="Email atau password salah"), 401
+
+    # Password benar: riwayat gagal untuk email ini direset
+    hapus_catatan_email(email)
     if not user["is_active"]:
         return jsonify(status="error", message="Akun dinonaktifkan. Hubungi admin."), 403
     if not user["is_verified"]:
