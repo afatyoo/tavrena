@@ -3,6 +3,8 @@
 # Hak akses mengikuti README: user hanya tiketnya sendiri, agent hanya tiket
 # yang di-assign ke dia, manager dan super_admin melihat semua tiket di tenant.
 
+from datetime import datetime
+
 from flask import Blueprint, g, jsonify, request
 
 from .assign import URUTAN_PRIORITAS, beban_agent, pilih_agent
@@ -23,6 +25,12 @@ SELECT t.id, t.tenant_id, t.title, t.description, t.severity, t.impact,
        t.is_triaged, t.triaged_by, t.triaged_at, t.status,
        t.satisfaction, t.satisfaction_note, t.satisfaction_at,
        t.created_by, t.assigned_to, t.created_at, t.updated_at,
+       CASE
+         WHEN t.is_triaged = 0 THEN NULL
+         WHEN t.severity = 'High' THEN DATE_ADD(t.created_at, INTERVAL 4 HOUR)
+         WHEN t.severity = 'Medium' THEN DATE_ADD(t.created_at, INTERVAL 24 HOUR)
+         ELSE DATE_ADD(t.created_at, INTERVAL 72 HOUR)
+       END AS sla_due,
        u.name AS creator_name, a.name AS agent_name, tr.name AS triager_name
 FROM tickets t
 JOIN users u ON u.id = t.created_by
@@ -36,6 +44,25 @@ def ticket_json(row):
     if row is None:
         return None
     data = to_json(row)
+
+    # SLA: tenggat dihitung dari created_at + batas per severity.
+    # Tiket yang belum dinilai belum punya tenggat. Tiket Complete tidak
+    # pernah dianggap terlambat.
+    batas = row.get("sla_due")
+    if batas is not None:
+        data["sla_due"] = batas.strftime("%Y-%m-%dT%H:%M:%SZ")
+        terlambat = (
+            row["status"] != "Complete"
+            and batas < datetime.utcnow()
+        )
+        data["sla_overdue"] = terlambat
+        if terlambat:
+            data["sla_terlambat_jam"] = round(
+                (datetime.utcnow() - batas).total_seconds() / 3600, 1)
+    else:
+        data["sla_due"] = None
+        data["sla_overdue"] = False
+    data.pop("sla_due_raw", None)
     data["is_triaged"] = bool(row["is_triaged"])
     data["creator"] = {"id": row["created_by"], "name": row["creator_name"]}
     data["triager"] = (
@@ -117,6 +144,12 @@ def daftar_tiket():
             except ValueError:
                 return jsonify(status="error", message="assigned harus id agent atau none"), 400
 
+    if request.args.get("sla") == "terlambat":
+        where.append(
+            "t.status <> 'Complete' AND t.is_triaged = 1 AND "
+            "DATE_ADD(t.created_at, INTERVAL CASE t.severity "
+            "WHEN 'High' THEN 4 WHEN 'Medium' THEN 24 ELSE 72 END HOUR) < UTC_TIMESTAMP()")
+
     if request.args.get("mine") == "1":
         where.append("t.created_by = %s")
         params.append(user["id"])
@@ -130,6 +163,8 @@ def daftar_tiket():
         order = URUTAN_PRIORITAS
     elif urutan == "terlama":
         order = "t.created_at ASC"
+    elif urutan == "tenggat":
+        order = "sla_due IS NULL, sla_due ASC"
     elif urutan == "baru":
         order = "t.created_at DESC"
     else:
@@ -212,7 +247,7 @@ def ekspor_csv():
     penulis = csv.writer(penampung, delimiter=";", lineterminator="\r\n")
     penulis.writerow([
         "ID", "Judul", "Severity", "Sudah Dinilai", "Tingkat Gangguan", "Status",
-        "Pembuat", "Agent", "Dibuat", "Diperbarui",
+        "Pembuat", "Agent", "Dibuat", "Diperbarui", "Tenggat", "Terlambat",
     ])
     for row in rows:
         penulis.writerow([
@@ -226,6 +261,8 @@ def ekspor_csv():
             row["agent_name"] or "",
             to_json(row)["created_at"],
             to_json(row)["updated_at"],
+            to_json(row).get("sla_due") or "",
+            "ya" if to_json(row).get("sla_overdue") else "tidak",
         ])
 
     isi = penampung.getvalue()
@@ -264,6 +301,13 @@ def statistik():
         f"SELECT COUNT(*) AS jumlah FROM tickets t WHERE {klausa} AND t.is_triaged = 0",
         tuple(params), one=True)["jumlah"]
 
+    terlambat = query(
+        f"SELECT COUNT(*) AS jumlah FROM tickets t WHERE {klausa} "
+        f"AND t.status <> 'Complete' AND t.is_triaged = 1 AND "
+        f"DATE_ADD(t.created_at, INTERVAL CASE t.severity "
+        f"WHEN 'High' THEN 4 WHEN 'Medium' THEN 24 ELSE 72 END HOUR) < UTC_TIMESTAMP()",
+        tuple(params), one=True)["jumlah"]
+
     rating = query(
         f"SELECT COUNT(t.satisfaction) AS jumlah, ROUND(AVG(t.satisfaction), 1) AS rata "
         f"FROM tickets t WHERE {klausa} AND t.satisfaction IS NOT NULL",
@@ -275,6 +319,7 @@ def statistik():
         per_status=per_status,
         per_severity=per_severity,
         belum_dinilai=belum_dinilai,
+        terlambat=terlambat,
         rating={"jumlah": rating["jumlah"], "rata_rata": float(rating["rata"] or 0)})
 
 

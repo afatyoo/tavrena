@@ -24,6 +24,23 @@ function labelImpact(impact) {
   return LABEL_IMPACT[impact] || "";
 }
 
+// Sisa waktu menuju tenggat (SLA). null kalau tiket belum dinilai/selesai.
+function sisaTenggat(t) {
+  if (!t.sla_due || t.status === "Complete") return null;
+  const sisa = (new Date(t.sla_due).getTime() - Date.now()) / 1000;
+  const jam = Math.round(Math.abs(sisa) / 3600);
+  if (sisa < 0) return { teks: `Lewat ${jam} jam`, terlambat: true };
+  if (sisa < 3600) return { teks: `${Math.max(1, Math.round(sisa / 60))} menit lagi`, terlambat: false };
+  if (jam < 24) return { teks: `${jam} jam lagi`, terlambat: false };
+  return { teks: `${Math.round(jam / 24)} hari lagi`, terlambat: false };
+}
+
+function badgeTenggat(t) {
+  const sisa = sisaTenggat(t);
+  if (!sisa) return "";
+  return `<span class="sla ${sisa.terlambat ? "sla-lewat" : "sla-aman"}">${sisa.teks}</span>`;
+}
+
 function stBadge(status) {
   return `<span class="st st-${esc(status)}">${esc(status)}</span>`;
 }
@@ -60,7 +77,7 @@ function kartuTiket(t) {
     </div>
     <div class="fw-semibold my-1">${esc(t.title)}</div>
     <div class="d-flex justify-content-between align-items-center small gap-2">
-      ${sevBadge(t.severity, t.is_triaged)}
+      <span class="d-flex gap-2 align-items-center">${sevBadge(t.severity, t.is_triaged)}${badgeTenggat(t)}</span>
       <span class="text-muted text-truncate">${agent} &middot; ${waktuRelatif(t.created_at)}</span>
     </div>
   </div>`;
@@ -80,6 +97,7 @@ function barisTiket(t) {
     </td>
     <td>${sevBadge(t.severity, t.is_triaged)}</td>
     <td>${stBadge(t.status)}</td>
+    <td class="small d-none d-lg-table-cell">${badgeTenggat(t) || '<span class="text-muted">-</span>'}</td>
     <td class="small d-none d-md-table-cell">${agent}</td>
     <td class="text-end d-none d-md-table-cell"><i class="bi bi-chevron-right text-muted"></i></td>
   </tr>`;
@@ -89,7 +107,7 @@ function renderDaftarTiket(wadah, daftar, mode = "kartu") {
   if (!wadah) return;
   if (!daftar.length) {
     wadah.innerHTML = mode === "tabel"
-      ? '<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada tiket yang cocok</td></tr>'
+      ? '<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada tiket yang cocok</td></tr>'
       : '<div class="empty">Tidak ada tiket yang cocok</div>';
     return;
   }

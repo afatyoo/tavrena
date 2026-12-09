@@ -45,6 +45,17 @@ def health():
     return jsonify(status="success", message="Tavrena API berjalan", database=db)
 
 
+# Halaman error bertema
+@app.errorhandler(404)
+def handler_404(e):
+    return send_from_directory(ROOT, "404.html"), 404
+
+
+@app.errorhandler(500)
+def handler_500(e):
+    return send_from_directory(ROOT, "500.html"), 500
+
+
 # Blueprint API
 from backend import (  # noqa: E402
     attachments, auth, bulk, events, messages, notifications, profile, reset,

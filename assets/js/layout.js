@@ -26,6 +26,41 @@ function greeting() {
   return "Selamat malam";
 }
 
+// ---------- mode gelap ----------
+const KUNCI_TEMA = "tv_tema";
+
+function terapkanTema(tema) {
+  document.documentElement.setAttribute("data-bs-theme", tema === "gelap" ? "dark" : "light");
+  const tombol = document.getElementById("tombolTema");
+  if (tombol) {
+    tombol.innerHTML = tema === "gelap"
+      ? '<i class="bi bi-sun"></i>'
+      : '<i class="bi bi-moon-stars"></i>';
+    tombol.setAttribute("title", tema === "gelap" ? "Mode terang" : "Mode gelap");
+  }
+}
+
+function temaTersimpan() {
+  return localStorage.getItem(KUNCI_TEMA) === "gelap" ? "gelap" : "terang";
+}
+
+function pasangTombolTema() {
+  const topbar = document.querySelector(".topbar");
+  if (!topbar || document.getElementById("tombolTema")) return;
+
+  const wadah = document.createElement("div");
+  wadah.innerHTML = `<button id="tombolTema" class="glass icon-btn" type="button"
+      aria-label="Ganti mode tampilan"><i class="bi bi-moon-stars"></i></button>`;
+  topbar.appendChild(wadah.firstElementChild);
+
+  document.getElementById("tombolTema").addEventListener("click", () => {
+    const baru = temaTersimpan() === "gelap" ? "terang" : "gelap";
+    localStorage.setItem(KUNCI_TEMA, baru);
+    terapkanTema(baru);
+  });
+  terapkanTema(temaTersimpan());
+}
+
 function buildLayout() {
   const user = getCurrentUser();
   const menu = MENUS[user.role];
@@ -65,4 +100,7 @@ function buildLayout() {
   }));
 }
 
-document.addEventListener("DOMContentLoaded", buildLayout);
+document.addEventListener("DOMContentLoaded", () => {
+  buildLayout();
+  pasangTombolTema();
+});

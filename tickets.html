@@ -49,6 +49,7 @@
           </select>
           <select id="filterUrutan" class="form-select form-select-sm" style="width:auto" aria-label="Urutan">
             <option value="prioritas">Prioritas</option>
+            <option value="tenggat">Tenggat terdekat</option>
             <option value="baru">Terbaru</option>
             <option value="terlama">Terlama</option>
           </select>
@@ -81,6 +82,7 @@
           <thead><tr>
             <th style="width:34px"><input type="checkbox" id="centangSemua" class="form-check-input" aria-label="Pilih semua"></th>
             <th>#</th><th>Tiket</th><th>Severity</th><th>Status</th>
+            <th class="d-none d-lg-table-cell">Tenggat</th>
             <th class="d-none d-md-table-cell">Agent</th><th class="d-none d-md-table-cell"></th>
           </tr></thead>
           <tbody id="tabelTiket"></tbody>

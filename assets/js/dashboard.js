@@ -70,6 +70,14 @@ function gambarRingkasan(stats) {
   }
 }
 
+function gambarKeterlambatan(stats) {
+  const el = document.getElementById("statTerlambat");
+  if (!el) return;
+  el.textContent = stats.terlambat ?? 0;
+  const kartu = el.closest(".stat");
+  if (kartu) kartu.classList.toggle("stat-bahaya", (stats.terlambat || 0) > 0);
+}
+
 function gambarTiketTerbaru(daftar) {
   const wadah = document.getElementById("ticketList");
   if (!wadah) return;
@@ -99,7 +107,10 @@ async function muatDashboard() {
       apiRequest("/tickets/stats"),
       apiRequest(`/tickets?limit=5&sort=${urutan}`),
     ]);
-    if (stats.status === "success") gambarRingkasan(stats);
+    if (stats.status === "success") {
+      gambarRingkasan(stats);
+      gambarKeterlambatan(stats);
+    }
     if (daftar.status === "success") gambarTiketTerbaru(daftar.tickets);
     else tampilAlertDashboard(daftar.message || "Gagal memuat tiket.");
   } catch (e) {

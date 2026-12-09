@@ -69,6 +69,21 @@ function gambarKepala() {
   }
   document.getElementById("infoTriase").textContent = bagianTriase.join(" · ");
 
+  const tenggat = document.getElementById("infoTenggat");
+  if (tenggat) {
+    const sisa = sisaTenggat(t);
+    if (!t.sla_due) {
+      tenggat.textContent = "Tenggat: menunggu penilaian severity";
+      tenggat.className = "small text-muted";
+    } else if (!sisa) {
+      tenggat.textContent = `Tenggat: ${new Date(t.sla_due).toLocaleString("id-ID")} (selesai)`;
+      tenggat.className = "small text-muted";
+    } else {
+      tenggat.textContent = `Tenggat: ${new Date(t.sla_due).toLocaleString("id-ID")} — ${sisa.teks}`;
+      tenggat.className = sisa.terlambat ? "small sla sla-lewat" : "small sla sla-aman";
+    }
+  }
+
   // Pemilik tiket hanya bisa membalas, jadi tombol status dan assign disembunyikan
   document.getElementById("panelAksi").classList.toggle("d-none", !orangStaf());
   gambarTombolStatus();
