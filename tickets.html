@@ -59,11 +59,30 @@
 
       <div class="btn-group btn-group-sm mb-3 w-100" id="tabsStatus" role="group" aria-label="Filter status"></div>
 
+      <div id="barMassal" class="bar-massal d-none flex-wrap gap-2 align-items-center mb-3">
+        <span class="small fw-semibold" id="infoDipilih">0 dipilih</span>
+        <select id="aksiMassal" class="form-select form-select-sm" style="width:auto" aria-label="Pilih aksi">
+          <option value="">Pilih aksi...</option>
+          <option value="status:Complete">Tandai selesai</option>
+          <option value="status:Pending">Tunggu jawaban user</option>
+          <option value="status:Open">Kembali ke Open</option>
+          <option value="assign">Assign ke agent terpilih</option>
+          <option value="delete">Hapus tiket terpilih</option>
+        </select>
+        <select id="agentMassal" class="form-select form-select-sm d-none" style="width:auto" aria-label="Pilih agent"></select>
+        <button id="jalankanMassal" class="btn btn-tv btn-sm px-3">Jalankan</button>
+        <button id="batalMassal" class="btn btn-light btn-sm px-3">Batal</button>
+      </div>
+
       <div id="list" class="d-flex flex-column gap-2"></div>
 
       <div id="tabelWadah" class="table-responsive d-none">
         <table class="table tv-table mb-0">
-          <thead><tr><th>#</th><th>Tiket</th><th>Severity</th><th>Status</th><th class="d-none d-md-table-cell">Agent</th><th class="d-none d-md-table-cell"></th></tr></thead>
+          <thead><tr>
+            <th style="width:34px"><input type="checkbox" id="centangSemua" class="form-check-input" aria-label="Pilih semua"></th>
+            <th>#</th><th>Tiket</th><th>Severity</th><th>Status</th>
+            <th class="d-none d-md-table-cell">Agent</th><th class="d-none d-md-table-cell"></th>
+          </tr></thead>
           <tbody id="tabelTiket"></tbody>
         </table>
       </div>

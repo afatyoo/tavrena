@@ -72,6 +72,7 @@ function barisTiket(t) {
     ? esc(t.agent.name)
     : '<span class="text-muted">belum di-assign</span>';
   return `<tr data-id="${t.id}">
+    <td><input type="checkbox" class="form-check-input centang-tiket" data-centang="${t.id}" aria-label="Pilih tiket ${t.id}"></td>
     <td class="small text-muted">#${t.id}</td>
     <td>
       <div class="fw-semibold">${esc(t.title)}</div>
@@ -88,7 +89,7 @@ function renderDaftarTiket(wadah, daftar, mode = "kartu") {
   if (!wadah) return;
   if (!daftar.length) {
     wadah.innerHTML = mode === "tabel"
-      ? '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada tiket yang cocok</td></tr>'
+      ? '<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada tiket yang cocok</td></tr>'
       : '<div class="empty">Tidak ada tiket yang cocok</div>';
     return;
   }

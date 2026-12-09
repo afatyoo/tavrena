@@ -311,11 +311,88 @@ function gambarRiwayat() {
     </div>`).join("");
 }
 
+function gambarRating() {
+  const kartu = document.getElementById("kartuRating");
+  if (!kartu) return;
+
+  const t = detail.tiket;
+  const aku = pengguna();
+  const pembuat = t.created_by === aku.id;
+  const sudah = t.satisfaction != null;
+
+  // Yang boleh melihat hasil: pembuat tiket dan staf
+  if (!pembuat && !orangStaf()) {
+    kartu.classList.add("d-none");
+    return;
+  }
+  if (!sudah && !(pembuat && t.status === "Complete")) {
+    kartu.classList.add("d-none");
+    return;
+  }
+
+  kartu.classList.remove("d-none");
+  const bintang = [1, 2, 3, 4, 5].map(n => {
+    const aktif = sudah && n <= t.satisfaction;
+    return pembuat && !sudah
+      ? `<button class="bintang" data-nilai="${n}" title="${n} dari 5">★</button>`
+      : `<span class="bintang ${aktif ? "aktif" : ""}">★</span>`;
+  }).join("");
+
+  const catatan = t.satisfaction_note
+    ? `<div class="small text-muted mt-2">&ldquo;${esc(t.satisfaction_note)}&rdquo;</div>` : "";
+  const judul = sudah
+    ? `Penilaian pelapor: ${t.satisfaction}/5`
+    : "Seberapa puas dengan penanganan tiket ini?";
+
+  kartu.innerHTML = `
+    <h2 class="h6 fw-bold mb-1">${judul}</h2>
+    <div class="d-flex gap-1 mb-1">${bintang}</div>
+    ${catatan}
+    ${pembuat && !sudah ? `
+      <textarea id="catatanRating" class="form-control form-control-sm mt-2" rows="2"
+                maxlength="255" placeholder="Catatan (opsional)"></textarea>
+      <button id="kirimRating" class="btn btn-tv btn-sm px-3 mt-2">Kirim penilaian</button>` : ""}`;
+
+  if (pembuat && !sudah) {
+    let dipilih = 0;
+    kartu.querySelectorAll("[data-nilai]").forEach(b => {
+      b.addEventListener("click", () => {
+        dipilih = Number(b.dataset.nilai);
+        kartu.querySelectorAll("[data-nilai]").forEach(x =>
+          x.classList.toggle("aktif", Number(x.dataset.nilai) <= dipilih));
+      });
+    });
+    kartu.querySelector("#kirimRating").addEventListener("click", () => kirimRating(dipilih));
+  }
+}
+
+async function kirimRating(nilai) {
+  if (!nilai) {
+    tampilAlertDetail("Pilih jumlah bintang dulu.");
+    return;
+  }
+  const catatan = document.getElementById("catatanRating")?.value.trim() || "";
+  try {
+    const res = await apiRequest(`/tickets/${ID_TIKET}/rating`, "POST",
+                                 { satisfaction: nilai, note: catatan });
+    if (res.status === "success") {
+      detail.tiket = res.ticket;
+      tampilAlertDetail(res.message, "ok");
+      await muatDetail();
+    } else {
+      tampilAlertDetail(res.message || "Penilaian gagal disimpan.");
+    }
+  } catch (e) {
+    tampilAlertDetail("Tidak bisa terhubung ke server.");
+  }
+}
+
 function gambarDetail() {
   gambarKepala();
   gambarThread();
   gambarLampiran();
   gambarRiwayat();
+  gambarRating();
 
   const hapus = document.getElementById("tombolHapus");
   if (hapus) hapus.classList.toggle("d-none", !pengelola());

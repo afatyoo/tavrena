@@ -21,6 +21,7 @@ MANAGERS = ("manager", "super_admin")
 SELECT_TIKET = """
 SELECT t.id, t.tenant_id, t.title, t.description, t.severity, t.impact,
        t.is_triaged, t.triaged_by, t.triaged_at, t.status,
+       t.satisfaction, t.satisfaction_note, t.satisfaction_at,
        t.created_by, t.assigned_to, t.created_at, t.updated_at,
        u.name AS creator_name, a.name AS agent_name, tr.name AS triager_name
 FROM tickets t
@@ -263,12 +264,18 @@ def statistik():
         f"SELECT COUNT(*) AS jumlah FROM tickets t WHERE {klausa} AND t.is_triaged = 0",
         tuple(params), one=True)["jumlah"]
 
+    rating = query(
+        f"SELECT COUNT(t.satisfaction) AS jumlah, ROUND(AVG(t.satisfaction), 1) AS rata "
+        f"FROM tickets t WHERE {klausa} AND t.satisfaction IS NOT NULL",
+        tuple(params), one=True)
+
     return jsonify(
         status="success",
         total=sum(per_status.values()),
         per_status=per_status,
         per_severity=per_severity,
-        belum_dinilai=belum_dinilai)
+        belum_dinilai=belum_dinilai,
+        rating={"jumlah": rating["jumlah"], "rata_rata": float(rating["rata"] or 0)})
 
 
 @bp.get("/<int:ticket_id>")
@@ -445,6 +452,46 @@ def nilai_severity(ticket_id):
     return jsonify(
         status="success",
         message=f"Severity ditetapkan {severity}",
+        ticket=ticket_json(row))
+
+
+@bp.post("/<int:ticket_id>/rating")
+@login_required
+def nilai_kepuasan(ticket_id):
+    """Rating kepuasan hanya dari pembuat tiket, dan hanya setelah Complete."""
+    user = g.user
+    row = ambil_tiket(ticket_id, user)
+    if not row:
+        return jsonify(status="error", message="Tiket tidak ditemukan"), 404
+    if row["created_by"] != user["id"]:
+        return jsonify(
+            status="error",
+            message="Hanya pembuat tiket yang boleh memberi penilaian"), 403
+    if row["status"] != "Complete":
+        return jsonify(
+            status="error",
+            message="Penilaian bisa diberikan setelah tiket Complete"), 400
+
+    data = request.get_json(silent=True) or {}
+    try:
+        nilai = int(data.get("satisfaction"))
+    except (TypeError, ValueError):
+        return jsonify(status="error", message="Nilai harus 1 sampai 5"), 400
+    if not 1 <= nilai <= 5:
+        return jsonify(status="error", message="Nilai harus 1 sampai 5"), 400
+
+    catatan = (data.get("note") or "").strip()[:255] or None
+    execute(
+        "UPDATE tickets SET satisfaction = %s, satisfaction_note = %s, "
+        "satisfaction_at = UTC_TIMESTAMP() WHERE id = %s AND tenant_id = %s",
+        (nilai, catatan, ticket_id, user["tenant_id"]))
+    catat(ticket_id, user["tenant_id"], user["id"], "tiket",
+          f"Penilaian kepuasan {nilai}/5" + (f": {catatan}" if catatan else ""))
+
+    row = ambil_tiket(ticket_id, user)
+    return jsonify(
+        status="success",
+        message=f"Terima kasih, penilaian {nilai}/5 tersimpan",
         ticket=ticket_json(row))
 
 

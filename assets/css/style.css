@@ -153,6 +153,14 @@ h6{font-size:1.05rem}
 .riwayat-ikon i{font-size:.9rem}
 .min-w-0{min-width:0}
 
+/* ---------- rating kepuasan ---------- */
+.bintang{background:none;border:0;padding:0 2px;font-size:1.6rem;line-height:1;color:var(--line)}
+.bintang.aktif{color:var(--violet)}
+button.bintang:hover{color:var(--violet)}
+
+/* ---------- aksi massal ---------- */
+.bar-massal{display:flex;padding:10px 12px;border:1.5px solid var(--dark);border-radius:4px;background:var(--ink-3);box-shadow:4px 4px 0 var(--lime)}
+
 /* ---------- charts ---------- */
 .donut{width:180px;height:180px;border-radius:50%!important;position:relative;flex-shrink:0}
 .donut::after{content:"";position:absolute;inset:30px;border-radius:50%;background:var(--ink-2)}

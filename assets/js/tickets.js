@@ -107,6 +107,78 @@ function bukaDetail(id) {
   location.href = `ticket-detail.html?id=${id}`;
 }
 
+// ---------- aksi massal ----------
+
+const terpilih = new Set();
+
+function bolehMassal() {
+  return ["agent", "manager", "super_admin"].includes(pengguna().role);
+}
+
+function perbaruiBarMassal() {
+  const bar = document.getElementById("barMassal");
+  const info = document.getElementById("infoDipilih");
+  if (!bar) return;
+  bar.classList.toggle("d-none", !(bolehMassal() && terpilih.size > 0));
+  if (info) info.textContent = `${terpilih.size} dipilih`;
+}
+
+async function siapkanAgentMassal() {
+  const pilih = document.getElementById("agentMassal");
+  if (!pilih || pilih.dataset.siap === "1") return;
+  try {
+    const res = await apiRequest("/tickets/agents");
+    if (res.status !== "success") return;
+    pilih.innerHTML = ['<option value="">Tanpa agent</option>']
+      .concat(res.agents.map(a => `<option value="${a.id}">${esc(a.name)} (${a.jumlah_open} Open)</option>`))
+      .join("");
+    pilih.dataset.siap = "1";
+  } catch (e) {
+    // daftar agent gagal dimuat, aksi assign dibiarkan kosong
+  }
+}
+
+async function jalankanMassal() {
+  const aksi = document.getElementById("aksiMassal").value;
+  if (!aksi) { tampilAlertTiket("Pilih aksi dulu."); return; }
+
+  const body = { ids: [...terpilih] };
+  if (aksi === "delete") {
+    const setuju = await konfirmasi({
+      judul: "Hapus tiket terpilih?",
+      pesan: `${terpilih.size} tiket beserta seluruh pesan dan lampirannya akan dihapus.`,
+      tombolOk: "Hapus semua",
+    });
+    if (!setuju) return;
+    body.action = "delete";
+  } else if (aksi.startsWith("status:")) {
+    body.action = "status";
+    body.status = aksi.split(":")[1];
+  } else if (aksi === "assign") {
+    body.action = "assign";
+    const agen = document.getElementById("agentMassal").value;
+    body.agent_id = agen ? Number(agen) : null;
+  }
+
+  const tombol = document.getElementById("jalankanMassal");
+  tombol.disabled = true;
+  try {
+    const res = await apiRequest("/tickets/bulk", "POST", body);
+    if (res.status === "success") {
+      tampilAlertTiket(res.message, "ok");
+      terpilih.clear();
+      perbaruiBarMassal();
+      await Promise.all([muatTiket(), muatRingkasan()]);
+    } else {
+      tampilAlertTiket(res.message || "Aksi massal gagal.");
+    }
+  } catch (e) {
+    tampilAlertTiket("Tidak bisa terhubung ke server.");
+  } finally {
+    tombol.disabled = false;
+  }
+}
+
 // ---------- form buat tiket ----------
 
 function tutupModalTiket() {
@@ -191,11 +263,13 @@ function siapkanHalamanTiket() {
 
   for (const wadah of [wadahKartu, wadahTabel]) {
     wadah?.addEventListener("click", e => {
+      // Klik pada checkbox atau kontrol di dalam baris jangan membuka detail
+      if (e.target.closest("input, button, select, a")) return;
       const baris = e.target.closest("[data-id]");
       if (baris) bukaDetail(baris.dataset.id);
     });
     wadah?.addEventListener("keydown", e => {
-      if (e.key !== "Enter") return;
+      if (e.key !== "Enter" || e.target.closest("input, button, select, a")) return;
       const baris = e.target.closest("[data-id]");
       if (baris) bukaDetail(baris.dataset.id);
     });
@@ -255,6 +329,44 @@ function siapkanHalamanTiket() {
       location.href = `/api/tickets/export.csv${s ? `?${s}` : ""}`;
     });
   }
+
+  // Aksi massal (agent, manager, super_admin)
+  const tabel = document.getElementById("tabelTiket");
+  tabel?.addEventListener("change", e => {
+    const kotak = e.target.closest("[data-centang]");
+    if (!kotak) return;
+    const id = Number(kotak.dataset.centang);
+    if (kotak.checked) terpilih.add(id);
+    else terpilih.delete(id);
+    perbaruiBarMassal();
+  });
+
+  document.getElementById("centangSemua")?.addEventListener("change", e => {
+    const semua = e.target.checked;
+    tabel.querySelectorAll("[data-centang]").forEach(k => {
+      k.checked = semua;
+      const id = Number(k.dataset.centang);
+      if (semua) terpilih.add(id); else terpilih.delete(id);
+    });
+    perbaruiBarMassal();
+  });
+
+  document.getElementById("batalMassal")?.addEventListener("click", () => {
+    terpilih.clear();
+    tabel.querySelectorAll("[data-centang]").forEach(k => (k.checked = false));
+    const semua = document.getElementById("centangSemua");
+    if (semua) semua.checked = false;
+    perbaruiBarMassal();
+  });
+
+  document.getElementById("aksiMassal")?.addEventListener("change", async e => {
+    const pilihAgent = document.getElementById("agentMassal");
+    const perluAgent = e.target.value === "assign";
+    pilihAgent.classList.toggle("d-none", !perluAgent);
+    if (perluAgent) await siapkanAgentMassal();
+  });
+
+  document.getElementById("jalankanMassal")?.addEventListener("click", jalankanMassal);
 
   const form = document.getElementById("tiketForm");
   form?.addEventListener("submit", e => {
