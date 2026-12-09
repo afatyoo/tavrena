@@ -9,6 +9,7 @@ from .assign import URUTAN_PRIORITAS, beban_agent, pilih_agent
 from .notifications import beri_tahu_tiket, kirim
 from .storage import hapus_semua_tiket
 from .db import execute, query, to_json
+from .events import catat
 from .roles import login_required
 
 bp = Blueprint("tickets", __name__, url_prefix="/api/tickets")
@@ -163,6 +164,80 @@ def daftar_agent():
     return jsonify(status="success", agents=beban_agent(g.user["tenant_id"]))
 
 
+@bp.get("/export.csv")
+@login_required
+def ekspor_csv():
+    """Ekspor daftar tiket ke CSV dengan filter yang sama seperti daftar tiket.
+    Hanya staf yang boleh mengekspor seluruh data."""
+    import csv
+    import io
+
+    from flask import Response
+
+    user = g.user
+    if user["role"] == "user":
+        return jsonify(
+            status="error",
+            message="Ekspor hanya untuk agent, manager, dan super admin"), 403
+
+    where, params = scope_where(user)
+
+    status = request.args.get("status")
+    if status:
+        if status not in STATUSES:
+            return jsonify(status="error", message="Status tidak dikenal"), 400
+        where.append("t.status = %s")
+        params.append(status)
+
+    severity = request.args.get("severity")
+    if severity:
+        if not cek_severity(severity):
+            return jsonify(status="error", message="Severity tidak dikenal"), 400
+        where.append("t.severity = %s")
+        params.append(severity)
+
+    kata_kunci = (request.args.get("q") or "").strip()
+    if kata_kunci:
+        pola = "%" + kata_kunci.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        where.append("(t.title LIKE %s OR t.description LIKE %s)")
+        params.extend([pola, pola])
+
+    klausa = " AND ".join(where)
+    rows = query(
+        SELECT_TIKET + f" WHERE {klausa} ORDER BY t.created_at DESC",
+        tuple(params))
+
+    penampung = io.StringIO()
+    penulis = csv.writer(penampung, delimiter=";", lineterminator="\r\n")
+    penulis.writerow([
+        "ID", "Judul", "Severity", "Sudah Dinilai", "Tingkat Gangguan", "Status",
+        "Pembuat", "Agent", "Dibuat", "Diperbarui",
+    ])
+    for row in rows:
+        penulis.writerow([
+            row["id"],
+            row["title"],
+            row["severity"],
+            "ya" if row["is_triaged"] else "belum",
+            row["impact"] or "",
+            row["status"],
+            row["creator_name"],
+            row["agent_name"] or "",
+            to_json(row)["created_at"],
+            to_json(row)["updated_at"],
+        ])
+
+    isi = penampung.getvalue()
+    # BOM supaya Excel membaca UTF-8 dengan benar (huruf beraksen tidak rusak)
+    data = "\ufeff" + isi
+    nama = f"tavrena-tiket-{__import__('datetime').date.today().isoformat()}.csv"
+    return Response(
+        data,
+        mimetype="text/csv",
+        content_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{nama}"'})
+
+
 @bp.get("/stats")
 @login_required
 def statistik():
@@ -234,6 +309,8 @@ def buat_tiket():
         (user["tenant_id"], title, description, impact, user["id"], agent_id))
 
     row = ambil_tiket(ticket_id, user)
+    catat(ticket_id, user["tenant_id"], user["id"], "tiket",
+          f"Tiket dibuat dengan tingkat gangguan {impact or 'tidak diisi'}")
     pesan = "Tiket dibuat"
     if row["agent_name"]:
         pesan = f"Tiket dibuat dan di-assign ke {row['agent_name']}"
@@ -323,6 +400,7 @@ def assign_tiket(ticket_id):
 
     row = ambil_tiket(ticket_id, user)
     pesan = f"Tiket di-assign ke {row['agent_name']}" if row["agent_name"] else "Tiket dilepas dari agent"
+    catat(ticket_id, user["tenant_id"], user["id"], "assign", pesan)
     if agent_id:
         kirim(agent_id, user["tenant_id"], "assign",
               "Tiket di-assign kepadamu",
@@ -359,6 +437,8 @@ def nilai_severity(ticket_id):
         (severity, user["id"], ticket_id, user["tenant_id"]))
 
     row = ambil_tiket(ticket_id, user)
+    catat(ticket_id, user["tenant_id"], user["id"], "triase",
+          f"Severity ditetapkan {row['severity']}")
     beri_tahu_tiket(row, user["id"], "triase",
                     "Severity tiket sudah dinilai",
                     f"#{row['id']} dinilai {severity} oleh {user['name']}")
@@ -384,4 +464,5 @@ def hapus_tiket(ticket_id):
     # di disk tidak bisa diketahui lagi dan menjadi sampah.
     hapus_semua_tiket(ticket_id)
     execute("DELETE FROM tickets WHERE id = %s AND tenant_id = %s", (ticket_id, user["tenant_id"]))
+    print(f"[tiket] #{ticket_id} dihapus oleh {user['email']}", flush=True)
     return jsonify(status="success", message="Tiket dihapus")

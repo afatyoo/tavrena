@@ -12,6 +12,7 @@ from flask import Blueprint, abort, g, jsonify, request, send_file
 
 from . import storage
 from .db import execute, query, to_json
+from .events import catat
 from .roles import login_required
 from .tickets import ambil_tiket
 
@@ -129,6 +130,8 @@ def unggah_lampiran(ticket_id):
         "       u.name AS pengunggah "
         "FROM attachments a JOIN users u ON u.id = a.uploaded_by WHERE a.id = %s",
         (lampiran_id,), one=True)
+    catat(ticket_id, user["tenant_id"], user["id"], "lampiran",
+          f"Lampiran diunggah: {row['nama_asli']}")
     return jsonify(
         status="success", message="Lampiran diunggah",
         attachment=lampiran_json(row)), 201
@@ -190,4 +193,6 @@ def hapus_lampiran(lampiran_id):
 
     execute("DELETE FROM attachments WHERE id = %s", (lampiran_id,))
     storage.hapus(row["nama_simpan"])
+    catat(row["ticket_id"], user["tenant_id"], user["id"], "lampiran",
+          "Satu lampiran dihapus")
     return jsonify(status="success", message="Lampiran dihapus")

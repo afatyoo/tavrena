@@ -188,6 +188,7 @@ tavrena/
 │   ├── storage.py        # penyimpanan file lampiran
 │   ├── ratelimit.py      # pembatasan percobaan login
 │   ├── reset.py          # lupa password lewat email
+│   ├── events.py         # riwayat aktivitas tiket
 │   ├── assign.py         # algoritma prioritas antrean dan auto assign
 │   ├── roles.py          # middleware login dan pembatasan role
 │   ├── mailer.py         # kirim email konfirmasi (SMTP)
@@ -199,7 +200,8 @@ tavrena/
 │   ├── api_notifications_test.py  # uji API notifikasi
 │   ├── api_attachments_test.py  # uji API lampiran
 │   ├── api_ratelimit_test.py    # uji rate limit login
-│   └── api_reset_test.py        # uji lupa password
+│   ├── api_reset_test.py        # uji lupa password
+│   └── api_events_test.py       # uji riwayat aktivitas & ekspor CSV
 ├── scripts/buat_super_admin.py # buat atau ubah akun super admin
 ├── requirements.txt
 ├── Dockerfile            # image backend Flask

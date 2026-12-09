@@ -7,7 +7,7 @@ const TRANSISI_STATUS = {
 };
 
 const ID_TIKET = new URLSearchParams(location.search).get("id");
-const detail = { tiket: null, pesan: [], lampiran: [], memuat: false };
+const detail = { tiket: null, pesan: [], lampiran: [], event: [], memuat: false };
 
 function pengguna() {
   try {
@@ -281,10 +281,41 @@ async function hapusLampiran(id) {
   }
 }
 
+const IKON_EVENT = {
+  tiket: "bi-ticket-perforated",
+  status: "bi-arrow-repeat",
+  assign: "bi-person-check",
+  triase: "bi-speedometer2",
+  lampiran: "bi-paperclip",
+  pesan: "bi-chat-left-text",
+};
+
+function gambarRiwayat() {
+  const wadah = document.getElementById("riwayatAktivitas");
+  if (!wadah) return;
+
+  if (!detail.event.length) {
+    wadah.innerHTML = '<div class="empty">Belum ada aktivitas tercatat</div>';
+    return;
+  }
+
+  wadah.innerHTML = detail.event.map(e => `
+    <div class="riwayat-baris">
+      <span class="riwayat-ikon"><i class="bi ${IKON_EVENT[e.kind] || "bi-dot"}"></i></span>
+      <div class="flex-grow-1 min-w-0">
+        <div class="small">${esc(e.detail)}</div>
+        <div class="text-muted" style="font-family:var(--mono);font-size:.68rem">
+          ${e.label} &middot; ${esc(e.pelaku)} &middot; ${waktuRelatif(e.created_at)}
+        </div>
+      </div>
+    </div>`).join("");
+}
+
 function gambarDetail() {
   gambarKepala();
   gambarThread();
   gambarLampiran();
+  gambarRiwayat();
 
   const hapus = document.getElementById("tombolHapus");
   if (hapus) hapus.classList.toggle("d-none", !pengelola());
@@ -309,6 +340,13 @@ async function muatDetail() {
       detail.lampiran = lampiran.status === "success" ? lampiran.attachments : [];
     } catch (e) {
       detail.lampiran = [];
+    }
+
+    try {
+      const riwayat = await apiRequest(`/tickets/${ID_TIKET}/events`);
+      detail.event = riwayat.status === "success" ? riwayat.events : [];
+    } catch (e) {
+      detail.event = [];
     }
 
     document.getElementById("isiTiket").classList.remove("d-none");

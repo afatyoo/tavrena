@@ -8,6 +8,7 @@
 from flask import Blueprint, g, jsonify, request
 
 from .db import execute, query, to_json
+from .events import catat
 from .notifications import beri_tahu_tiket
 from .roles import login_required
 from .tickets import ambil_tiket, ticket_json
@@ -142,6 +143,8 @@ def ubah_status(ticket_id):
         (tujuan, ticket_id, user["tenant_id"]))
 
     tiket_terbaru = ambil_tiket(ticket_id, user)
+    catat(ticket_id, user["tenant_id"], user["id"], "status",
+          f"Status diubah {sekarang} -> {tujuan}")
     beri_tahu_tiket(tiket, user["id"], "status",
                     f"Status tiket jadi {tujuan}",
                     f"#{ticket_id} diubah oleh {user['name']}")

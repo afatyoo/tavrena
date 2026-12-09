@@ -47,7 +47,8 @@ def health():
 
 # Blueprint API
 from backend import (  # noqa: E402
-    attachments, auth, messages, notifications, profile, reset, tickets, users,
+    attachments, auth, events, messages, notifications, profile, reset,
+    tickets, users,
 )
 
 app.register_blueprint(auth.bp)
@@ -58,6 +59,7 @@ app.register_blueprint(profile.bp)
 app.register_blueprint(notifications.bp)
 app.register_blueprint(attachments.bp)
 app.register_blueprint(reset.bp)
+app.register_blueprint(events.bp)
 
 if __name__ == "__main__":
     app.run(

@@ -242,6 +242,20 @@ function siapkanHalamanTiket() {
     muatTiket({ tambah: true });
   });
 
+  // Tombol ekspor CSV hanya untuk staf; parameter filter ikut terbawa
+  const ekspor = document.getElementById("tombolEkspor");
+  if (ekspor && pengguna().role !== "user") {
+    ekspor.classList.remove("d-none");
+    ekspor.addEventListener("click", () => {
+      const p = new URLSearchParams();
+      if (daftarTiket.status) p.set("status", daftarTiket.status);
+      if (daftarTiket.severity) p.set("severity", daftarTiket.severity);
+      if (daftarTiket.q) p.set("q", daftarTiket.q);
+      const s = p.toString();
+      location.href = `/api/tickets/export.csv${s ? `?${s}` : ""}`;
+    });
+  }
+
   const form = document.getElementById("tiketForm");
   form?.addEventListener("submit", e => {
     e.preventDefault();
