@@ -92,6 +92,8 @@ Kalau folder lampiran dan database tidak sinkron, barisnya berjumlah lebih banya
 
 | Hal | Kondisi |
 |---|---|
+| Firewall (ufw) | **aktif**, default deny incoming; hanya 22, 80, 443 dibuka |
+| Login SSH | **hanya kunci SSH**; password dimatikan (`PasswordAuthentication no`) |
 | Port terbuka | 22, 80, 443 saja; 8000 dan 3306 hanya `127.0.0.1` |
 | Cookie session | `Secure`, `HttpOnly`, `SameSite=Lax` |
 | File sensitif | `backend/`, `database/`, `docs/`, `.env` → 404 |
@@ -101,7 +103,31 @@ Kalau folder lampiran dan database tidak sinkron, barisnya berjumlah lebih banya
 | DMARC | `p=none`, laporan ke `admin@afatyo.web.id` |
 | HSTS | aktif di nginx |
 
-Belum dikerjakan dan sebaiknya segera: matikan login root dengan password setelah SSH key terpasang, dan aktifkan firewall di server aplikasi.
+### 5.1 Firewall dan SSH (dipasang 9 Des 2026)
+
+Aturan firewall memakai ufw:
+
+```bash
+ufw status verbose                 # lihat aturan
+ufw allow 443/tcp                  # tambah izin kalau perlu port baru
+ufw delete allow 443/tcp           # cabut izin
+```
+
+Konfigurasi SSH ada di drop-in `/etc/ssh/sshd_config.d/99-tavrena-hardening.conf`:
+`PermitRootLogin prohibit-password`, `PasswordAuthentication no`, `MaxAuthTries 4`.
+Setelah mengubahnya, selalu:
+
+```bash
+sshd -t && systemctl reload ssh    # validasi dulu, baru reload
+ssh -o PreferredAuthentications=publickey root@139.144.127.223   # uji dari terminal lain
+```
+
+> [!important] Kalau sampai terkunci
+> Server punya konsol darurat di panel Linode (Lish / Glish). Dari situ:
+> `systemctl status ssh`, `sshd -T`, atau kembalikan konfigurasi dari
+> `/root/ssh-backup/` dan `/root/firewall-backup/`, lalu `systemctl reload ssh` dan `ufw disable`.
+
+Backup konfigurasi sebelum perubahan: `/root/ssh-backup/sshd_config.*` dan `/root/firewall-backup/ufw-*`.
 
 ## 6. Kalau ada masalah
 
