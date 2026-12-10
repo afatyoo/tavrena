@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tavrena — Presentasi Akhir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="assets/css/style.css" rel="stylesheet">
+<style>
+  body{overflow:hidden;background:var(--ink)}
+  .dek{position:relative;width:100vw;height:100vh;display:grid;place-items:center;padding:clamp(16px,3vw,40px)}
+  .slide{display:none;width:min(1120px,100%);height:min(680px,100%);overflow:auto;
+         background:var(--ink-2);border:2px solid var(--dark);border-radius:4px;
+         box-shadow:12px 12px 0 var(--violet);padding:clamp(22px,3.4vw,46px)}
+  .slide.aktif{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+  .slide h1{font-size:clamp(2.2rem,4.6vw,3.6rem);font-weight:800;letter-spacing:-.05em;line-height:.98}
+  .slide h2{font-size:clamp(1.4rem,2.6vw,2.1rem);font-weight:800;letter-spacing:-.03em}
+  .slide p,.slide li{font-size:clamp(.9rem,1.15vw,1.02rem)}
+  .kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+  .angka{font-size:clamp(1.8rem,3vw,2.6rem);font-weight:800;letter-spacing:-.05em;line-height:1}
+  .kartu{background:var(--ink);border:1.5px solid var(--line);border-radius:4px;padding:14px 16px}
+  .kartu-sorot{background:var(--lime);border-color:var(--dark);color:var(--dark)}
+  .kartu-violet{background:var(--violet);border-color:var(--violet);color:var(--white)}
+  .cek{color:var(--violet);font-weight:700}
+  .navigasi{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;
+            align-items:center;gap:12px;padding:10px 18px;font-family:var(--mono);font-size:.75rem;
+            background:var(--ink-2);border-top:1.5px solid var(--line);z-index:20}
+  .navigasi button{background:var(--ink);border:1.5px solid var(--line);color:var(--paper);
+                   padding:6px 14px;border-radius:4px;font-family:var(--mono);font-size:.75rem}
+  .navigasi button:hover{border-color:var(--violet);color:var(--violet)}
+  .bar{position:fixed;left:0;top:0;height:4px;background:var(--lime);z-index:30;transition:width .3s}
+  .tabel-slide{width:100%;font-size:clamp(.78rem,1vw,.92rem)}
+  .tabel-slide th{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;
+                  color:var(--mute);border-bottom:1.5px solid var(--line);padding:8px 10px}
+  .tabel-slide td{border-bottom:1px dashed var(--line);padding:8px 10px;vertical-align:top}
+  .kode{font-family:var(--mono);font-size:.8rem;background:var(--ink);border:1.5px solid var(--line);
+        border-radius:4px;padding:12px 14px;white-space:pre-wrap;line-height:1.5}
+  html[data-bs-theme="dark"] .slide{background:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<main class="dek" id="dek">
+
+  <!-- 1 -->
+  <section class="slide aktif">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <img src="assets/img/logo-mark-animated.svg" alt="" width="40" height="40">
+      <span class="brand-word" style="font-weight:800;letter-spacing:.32em;text-transform:uppercase;color:var(--violet)">Tavrena</span>
+    </div>
+    <p class="kicker mb-2">Tugas Akhir · Sistem Tiket Support</p>
+    <h1 class="mb-3">Buka tiket.<br><span style="color:var(--violet)">Tutup</span> masalah.</h1>
+    <p class="text-muted mb-4" style="max-width:56ch">
+      Helpdesk ticketing berbasis web: user melapor, sistem mengantrekan berdasarkan prioritas,
+      agent menangani, manager memantau. Dibangun dengan HTML, Bootstrap, JavaScript (AJAX/JSON),
+      Python Flask, MySQL, dan Docker.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <span class="st st-Open">Live: tavrena.afatyo.web.id</span>
+      <span class="st st-Complete">24 issue selesai</span>
+      <span class="st st-Pending">231 pengujian lolos</span>
+    </div>
+    <p class="kicker mb-0">Muhammad Afatyo Ikhsan · Devani Arlenia · Fikri Nabhan · Zalfa Aisyah Putri · Said Anwari</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <p class="kicker mb-2">01 · Masalah</p>
+    <h2 class="mb-4">Kenapa Tavrena dibuat</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="kartu h-100">
+        <div class="angka mb-1">Chat pribadi</div>
+        <p class="mb-0 text-muted">Laporan masuk lewat WhatsApp atau tatap muka, tidak ada nomor tiket, mudah tertimbun dan terlupa.</p>
+      </div></div>
+      <div class="col-md-6"><div class="kartu h-100">
+        <div class="angka mb-1">Tidak ada prioritas</div>
+        <p class="mb-0 text-muted">Semua laporan terasa "urgent" bagi pelapornya. Tanpa penilaian tim, mana yang dikerjakan dulu jadi tidak jelas.</p>
+      </div></div>
+      <div class="col-md-6"><div class="kartu h-100">
+        <div class="angka mb-1">Riwayat hilang</div>
+        <p class="mb-0 text-muted">Percakapan tersebar, tidak ada catatan siapa mengerjakan apa dan kapan selesai.</p>
+      </div></div>
+      <div class="col-md-6"><div class="kartu kartu-violet h-100">
+        <div class="angka mb-1">Tavrena</div>
+        <p class="mb-0">Satu tempat: nomor tiket, status jelas, prioritas hasil penilaian agent, riwayat lengkap, dan laporan.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <p class="kicker mb-2">02 · Alur</p>
+    <h2 class="mb-3">Perjalanan satu tiket</h2>
+    <div class="kode mb-3">User buat tiket  →  auto assign ke agent dengan tiket Open paling sedikit
+        ↓
+Agent menilai severity (triase)  →  masuk antrean: High 3 · Medium 2 · Low 1
+        ↓
+Agent membalas  →  status Pending (menunggu jawaban user)
+        ↓
+User membalas  →  status kembali Open  →  agent menutup: Complete
+        ↓
+User memberi rating 1–5  →  tercatat di laporan</div>
+    <div class="row g-2">
+      <div class="col-6 col-md-3"><div class="kartu text-center"><div class="angka">1</div><div class="kicker">Buat</div></div></div>
+      <div class="col-6 col-md-3"><div class="kartu text-center"><div class="angka">2</div><div class="kicker">Triase</div></div></div>
+      <div class="col-6 col-md-3"><div class="kartu text-center"><div class="angka">3</div><div class="kicker">Tangani</div></div></div>
+      <div class="col-6 col-md-3"><div class="kartu text-center"><div class="angka">4</div><div class="kicker">Nilai</div></div></div>
+    </div>
+    <p class="text-muted small mt-3 mb-0">
+      <strong>Keputusan penting:</strong> severity ditetapkan agent atau manager, bukan pelapor — supaya semua tiket tidak dikirim sebagai High.
+    </p>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <p class="kicker mb-2">03 · Arsitektur</p>
+    <h2 class="mb-4">Teknologi dan alasannya</h2>
+    <table class="tabel-slide">
+      <tr><th style="width:26%">Lapisan</th><th style="width:30%">Teknologi</th><th>Alasan</th></tr>
+      <tr><td>Tampilan</td><td>HTML + Bootstrap 5 + CSS sendiri</td><td>Cepat dipahami tim, design system sendiri (brutalist tiket) tidak terikat tema bawaan</td></tr>
+      <tr><td>Interaksi</td><td>JavaScript vanilla, fetch/AJAX</td><td>Tanpa build step, mudah diperiksa saat sidang</td></tr>
+      <tr><td>Backend</td><td>Python Flask, REST JSON</td><td>Ringan, cocok untuk CRUD + session, mudah dipisah per modul</td></tr>
+      <tr><td>Database</td><td>MySQL 8 (InnoDB)</td><td>Relasional, mendukung transaksi dan constraint untuk data tiket</td></tr>
+      <tr><td>Wadah</td><td>Docker Compose (app + db)</td><td>Lingkungan sama di laptop dan server, deploy satu perintah</td></tr>
+      <tr><td>Produksi</td><td>nginx + HTTPS + gunicorn</td><td>Reverse proxy, sertifikat Let's Encrypt, 2 worker</td></tr>
+    </table>
+    <p class="text-muted small mt-3 mb-0">
+      Struktur backend: <span class="kode d-inline-block py-1 px-2">auth · tickets · messages · users · profile · notifications · attachments · events · bulk · reset · assign · roles · storage · ratelimit</span>
+    </p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <p class="kicker mb-2">04 · Basis data</p>
+    <h2 class="mb-4">Tujuh tabel</h2>
+    <div class="row g-2">
+      <div class="col-md-6">
+        <table class="tabel-slide">
+          <tr><th>Tabel</th><th>Isi</th></tr>
+          <tr><td>tenants</td><td>Penyewa aplikasi (siap multi-tenant)</td></tr>
+          <tr><td>users</td><td>Akun, role, status verifikasi</td></tr>
+          <tr><td>tickets</td><td>Tiket, severity, status, SLA, rating</td></tr>
+          <tr><td>messages</td><td>Thread percakapan tiket</td></tr>
+        </table>
+      </div>
+      <div class="col-md-6">
+        <table class="tabel-slide">
+          <tr><th>Tabel</th><th>Isi</th></tr>
+          <tr><td>attachments</td><td>Lampiran gambar/PDF</td></tr>
+          <tr><td>notifications</td><td>Pemberitahuan per user</td></tr>
+          <tr><td>ticket_events</td><td>Riwayat aktivitas (audit)</td></tr>
+          <tr><td>password_resets<br>login_attempts</td><td>Lupa password dan batas percobaan masuk</td></tr>
+        </table>
+      </div>
+    </div>
+    <p class="text-muted small mt-3 mb-0">
+      Semua query memakai parameter <span class="kode d-inline-block py-1 px-2">%s</span> (anti SQL injection) dan difilter <span class="kode d-inline-block py-1 px-2">tenant_id</span>.
+    </p>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <p class="kicker mb-2">05 · Demo</p>
+    <h2 class="mb-3">Empat peran, empat tampilan</h2>
+    <table class="tabel-slide">
+      <tr><th style="width:18%">Peran</th><th style="width:34%">Bisa apa</th><th>Yang ditunjukkan saat demo</th></tr>
+      <tr><td><span class="rl rl-user">User</span></td><td>Buat tiket, balas, beri rating</td><td>Buat tiket → lihat auto assign → balas thread → rating bintang</td></tr>
+      <tr><td><span class="rl rl-agent">Agent</span></td><td>Tangani tiket miliknya</td><td>Antrean prioritas, triase severity, balas, ubah status</td></tr>
+      <tr><td><span class="rl rl-manager">Manager</span></td><td>Semua tiket, assign, laporan</td><td>Tabel semua tiket, assign massal, ekspor CSV, dashboard SLA</td></tr>
+      <tr><td><span class="rl rl-super_admin">Super Admin</span></td><td>Kelola user &amp; role</td><td>Ubah role, nonaktifkan akun, reset password</td></tr>
+    </table>
+    <div class="kartu kartu-sorot mt-3">
+      <strong>Akun demo:</strong> rina@tavrena.test (manager) · bima@tavrena.test (agent) ·
+      andi@tavrena.test (user) · afatyo.ajeung@gmail.com (super admin) — password seed <code>password123</code>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <p class="kicker mb-2">06 · Fitur</p>
+    <h2 class="mb-3">Yang sudah berjalan</h2>
+    <div class="row g-2">
+      <div class="col-md-6">
+        <p class="mb-2"><span class="cek">✔</span> Registrasi + konfirmasi email</p>
+        <p class="mb-2"><span class="cek">✔</span> Login, logout, lupa password mandiri</p>
+        <p class="mb-2"><span class="cek">✔</span> CRUD tiket, cari, filter, urut prioritas</p>
+        <p class="mb-2"><span class="cek">✔</span> Thread pesan + transisi status</p>
+        <p class="mb-2"><span class="cek">✔</span> Auto assign + antrean berbobot</p>
+        <p class="mb-2"><span class="cek">✔</span> Triase severity oleh agent/manager</p>
+      </div>
+      <div class="col-md-6">
+        <p class="mb-2"><span class="cek">✔</span> Lampiran gambar/PDF (5 MB, maks 10)</p>
+        <p class="mb-2"><span class="cek">✔</span> Notifikasi dalam aplikasi + email</p>
+        <p class="mb-2"><span class="cek">✔</span> Tenggat SLA per severity + penanda terlambat</p>
+        <p class="mb-2"><span class="cek">✔</span> Riwayat aktivitas, ekspor CSV, aksi massal</p>
+        <p class="mb-2"><span class="cek">✔</span> Kelola user, profil, rating kepuasan</p>
+        <p class="mb-2"><span class="cek">✔</span> Mode gelap, halaman error bertema</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <p class="kicker mb-2">07 · Keamanan</p>
+    <h2 class="mb-3">Yang dijaga, dan buktinya</h2>
+    <table class="tabel-slide">
+      <tr><th style="width:34%">Ancaman</th><th>Penanganan</th></tr>
+      <tr><td>SQL injection</td><td>Semua query berparameter, tidak ada string SQL disambung nilai pengguna</td></tr>
+      <tr><td>XSS dari isi tiket</td><td>Semua teks dari server di-escape sebelum masuk HTML</td></tr>
+      <tr><td>Tebak password</td><td>Rate limit 5 gagal/15 menit per email, 20 per IP</td></tr>
+      <tr><td>Data tiket bocor antar user</td><td>Cakupan query per role + tenant; tiket orang lain dibalas 404</td></tr>
+      <tr><td>File jahat berkedok gambar</td><td>Jenis file dideteksi dari isi (magic bytes), bukan nama</td></tr>
+      <tr><td>Lampiran diakses publik</td><td>Disimpan di volume, hanya lewat endpoint ber-login</td></tr>
+      <tr><td>Session dicuri</td><td>Cookie HttpOnly + Secure + SameSite, session di-reset saat login</td></tr>
+      <tr><td>Akses file sensitif</td><td><code>/.env</code>, <code>/backend/*</code>, <code>/docs/*</code> dibalas 404</td></tr>
+    </table>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <p class="kicker mb-2">08 · Pengujian</p>
+    <h2 class="mb-3">231 pemeriksaan otomatis</h2>
+    <div class="row g-2 mb-3">
+      <div class="col-6 col-md-3"><div class="kartu text-center"><div class="angka">10</div><div class="kicker">Berkas tes</div></div></div>
+      <div class="col-6 col-md-3"><div class="kartu text-center"><div class="angka">231</div><div class="kicker">Pemeriksaan</div></div></div>
+      <div class="col-6 col-md-3"><div class="kartu text-center"><div class="angka">0</div><div class="kicker">Gagal</div></div></div>
+      <div class="col-6 col-md-3"><div class="kartu text-center"><div class="angka">24</div><div class="kicker">Skenario UI</div></div></div>
+    </div>
+    <table class="tabel-slide">
+      <tr><th>Berkas</th><th>Cakupan</th><th style="width:14%">Hasil</th></tr>
+      <tr><td>api_tickets_test.py</td><td>CRUD, filter, hak akses, triase, status, pesan</td><td>63/63</td></tr>
+      <tr><td>api_attachments_test.py</td><td>Unggah, jenis file, hak unduh, pembersihan</td><td>25/25</td></tr>
+      <tr><td>api_bulk_rating_test.py</td><td>Aksi massal + rating kepuasan</td><td>23/23</td></tr>
+      <tr><td>api_events_test.py</td><td>Riwayat aktivitas + ekspor CSV</td><td>19/19</td></tr>
+      <tr><td>api_reset + api_ratelimit + api_profile</td><td>Lupa password, batas login, profil</td><td>42/42</td></tr>
+      <tr><td>api_notifications + api_users + api_sla</td><td>Notifikasi, kelola user, tenggat</td><td>59/59</td></tr>
+    </table>
+    <p class="text-muted small mt-2 mb-0">Cara menjalankan: <code>python3 tests/api_tickets_test.py</code> (butuh aplikasi jalan di localhost:8000).</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <p class="kicker mb-2">09 · Produksi</p>
+    <h2 class="mb-3">Bukan cuma di laptop</h2>
+    <div class="row g-2">
+      <div class="col-md-6"><div class="kartu h-100">
+        <p class="kicker mb-1">Alamat</p>
+        <p class="mb-2"><strong>https://tavrena.afatyo.web.id</strong></p>
+        <p class="kicker mb-1">Server</p>
+        <p class="mb-0 small">VPS Ubuntu, nginx + HTTPS, Docker Compose (Flask + MySQL 8), port database &amp; app hanya localhost.</p>
+      </div></div>
+      <div class="col-md-6"><div class="kartu h-100">
+        <p class="kicker mb-1">Email</p>
+        <p class="mb-2 small">SMTP lewat server mail sendiri, <strong>DKIM rsa-sha256</strong>, SPF dan DMARC aktif → email konfirmasi masuk Gmail.</p>
+        <p class="kicker mb-1">Perawatan</p>
+        <p class="mb-0 small">Backup database harian 02:15 (simpan 7 hari), health check <code>/api/health</code>, panduan operasional di <code>docs/operasional-produksi.md</code>.</p>
+      </div></div>
+    </div>
+    <div class="kode mt-3">docker compose up -d --build      # jalankan
+docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tavrena' \
+  < database/migrations/008-rating.sql   # migrasi</div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <p class="kicker mb-2">10 · Tim</p>
+    <h2 class="mb-3">Pembagian tugas</h2>
+    <table class="tabel-slide">
+      <tr><th style="width:22%">Peran</th><th style="width:26%">Nama</th><th>Hasil kerja</th></tr>
+      <tr><td>Project Manager</td><td>Muhammad Afatyo Ikhsan</td><td>Jadwal, review PR, merge, deploy, dokumen proyek, presentasi</td></tr>
+      <tr><td>UI/UX Designer</td><td>Devani Arlenia</td><td>Wireframe, design system, mockup, polish mobile &amp; mode gelap</td></tr>
+      <tr><td>Frontend Developer</td><td>Fikri Nabhan</td><td>Halaman asli, validasi form, AJAX, daftar &amp; detail tiket, dashboard</td></tr>
+      <tr><td>Backend Developer</td><td>Zalfa Aisyah Putri</td><td>Skema, API, auth, tiket, pesan, role, Docker, keamanan</td></tr>
+      <tr><td>System Analyst</td><td>Said Anwari</td><td>Analisis kebutuhan, flowchart, ERD, pengujian, dokumentasi AJAX</td></tr>
+    </table>
+    <p class="text-muted small mt-3 mb-0">
+      Setiap commit menyebut PIC lewat <code>Co-authored-by</code>, jadi kontribusi tercatat di GitHub masing-masing.
+    </p>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide">
+    <p class="kicker mb-2">11 · Penutup</p>
+    <h2 class="mb-3">Sudah selesai, dan yang berikutnya</h2>
+    <div class="row g-2">
+      <div class="col-md-6"><div class="kartu kartu-sorot h-100">
+        <p class="kicker mb-1" style="color:var(--dark)">Selesai</p>
+        <ul class="mb-0 ps-3">
+          <li>24 issue roadmap tuntas</li>
+          <li>Aplikasi live dengan HTTPS dan email asli</li>
+          <li>231 pengujian otomatis lolos</li>
+          <li>Dokumentasi 23 berkas</li>
+        </ul>
+      </div></div>
+      <div class="col-md-6"><div class="kartu h-100">
+        <p class="kicker mb-1">Langkah lanjut</p>
+        <ul class="mb-0 ps-3 text-muted">
+          <li>UI multi-tenant (langganan per perusahaan)</li>
+          <li>Notifikasi realtime (SSE/WebSocket)</li>
+          <li>Integrasi WhatsApp atau Telegram</li>
+          <li>Laporan bulanan otomatis</li>
+        </ul>
+      </div></div>
+    </div>
+    <p class="mt-4 mb-0" style="font-size:1.35rem;font-weight:800;letter-spacing:-.03em">
+      Tavrena — buka tiket, tutup masalah. <span style="color:var(--violet)">Terima kasih.</span>
+    </p>
+  </section>
+
+</main>
+
+<div class="navigasi">
+  <div class="d-flex align-items-center gap-3">
+    <button id="mundur">← Sebelumnya</button>
+    <button id="maju">Berikutnya →</button>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <span id="nomor">1 / 12</span>
+    <button id="tema" title="Ganti mode"><i class="bi bi-moon-stars"></i></button>
+  </div>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let aktif = 0;
+
+  function tampilkan(i) {
+    aktif = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, n) => s.classList.toggle("aktif", n === aktif));
+    document.getElementById("nomor").textContent = `${aktif + 1} / ${slides.length}`;
+    document.getElementById("bar").style.width = `${((aktif + 1) / slides.length) * 100}%`;
+  }
+
+  document.getElementById("maju").addEventListener("click", () => tampilkan(aktif + 1));
+  document.getElementById("mundur").addEventListener("click", () => tampilkan(aktif - 1));
+
+  document.addEventListener("keydown", e => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); tampilkan(aktif + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); tampilkan(aktif - 1); }
+    if (e.key === "Home") tampilkan(0);
+    if (e.key === "End") tampilkan(slides.length - 1);
+  });
+
+  // geser di ponsel
+  let mulaiX = null;
+  document.addEventListener("touchstart", e => (mulaiX = e.touches[0].clientX), { passive: true });
+  document.addEventListener("touchend", e => {
+    if (mulaiX === null) return;
+    const geser = e.changedTouches[0].clientX - mulaiX;
+    if (Math.abs(geser) > 60) tampilkan(aktif + (geser < 0 ? 1 : -1));
+    mulaiX = null;
+  });
+
+  // mode gelap, sama seperti aplikasi
+  const KUNCI = "tv_tema";
+  function tema(baru) {
+    document.documentElement.setAttribute("data-bs-theme", baru === "gelap" ? "dark" : "light");
+    document.getElementById("tema").innerHTML = baru === "gelap"
+      ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+    localStorage.setItem(KUNCI, baru);
+  }
+  document.getElementById("tema").addEventListener("click", () => {
+    tema(localStorage.getItem(KUNCI) === "gelap" ? "terang" : "gelap");
+  });
+  tema(localStorage.getItem(KUNCI) || "terang");
+
+  // nomor slide bisa dibuka langsung lewat alamat, mis. presentasi.html#9
+  function dariHash() {
+    const n = parseInt((location.hash || "").replace("#", ""), 10);
+    if (!Number.isNaN(n)) tampilkan(n - 1);
+  }
+  window.addEventListener("hashchange", dariHash);
+  dariHash();
+  tampilkan(aktif);
+</script>
+</body>
+</html>

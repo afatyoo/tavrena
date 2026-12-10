@@ -170,6 +170,7 @@ tavrena/
 ├── tickets.html
 ├── ticket-detail.html
 ├── users.html
+├── presentasi.html        # deck presentasi akhir (12 slide)
 ├── assets/
 │   ├── css/style.css
 │   └── js/ (api.js, validator.js, render.js, layout.js,
