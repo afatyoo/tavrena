@@ -62,16 +62,27 @@
 
       <div id="barMassal" class="bar-massal d-none flex-wrap gap-2 align-items-center mb-3">
         <span class="small fw-semibold" id="infoDipilih">0 dipilih</span>
-        <select id="aksiMassal" class="form-select form-select-sm" style="width:auto" aria-label="Pilih aksi">
-          <option value="">Pilih aksi...</option>
-          <option value="status:Complete">Tandai selesai</option>
-          <option value="status:Pending">Tunggu jawaban user</option>
-          <option value="status:Open">Kembali ke Open</option>
-          <option value="assign">Assign ke agent terpilih</option>
-          <option value="delete">Hapus tiket terpilih</option>
-        </select>
-        <select id="agentMassal" class="form-select form-select-sm d-none" style="width:auto" aria-label="Pilih agent"></select>
-        <button id="jalankanMassal" class="btn btn-tv btn-sm px-3">Jalankan</button>
+        <div class="position-relative">
+          <button id="tombolAksi" class="btn btn-light btn-sm px-3" type="button"
+                  aria-expanded="false" aria-haspopup="true">
+            Pilih aksi <i class="bi bi-chevron-down" style="font-size:.7rem"></i>
+          </button>
+          <div id="menuAksi" class="menu-aksi glass d-none" role="menu">
+            <button class="menu-item" data-aksi="status:Complete" role="menuitem">
+              <i class="bi bi-check2-circle"></i> Tandai selesai</button>
+            <button class="menu-item" data-aksi="status:Pending" role="menuitem">
+              <i class="bi bi-hourglass-split"></i> Tunggu jawaban user</button>
+            <button class="menu-item" data-aksi="status:Open" role="menuitem">
+              <i class="bi bi-arrow-counterclockwise"></i> Kembali ke Open</button>
+            <div class="menu-pisah"></div>
+            <button class="menu-item" data-aksi="assign" role="menuitem">
+              <i class="bi bi-person-check"></i> Assign ke agent&hellip;</button>
+            <button class="menu-item text-danger" data-aksi="delete" role="menuitem">
+              <i class="bi bi-trash"></i> Hapus tiket terpilih</button>
+          </div>
+        </div>
+        <div id="panelAgent" class="menu-aksi glass d-none" role="menu"></div>
+        <span class="small text-muted ms-auto" style="font-family:var(--mono)">aksi langsung jalan saat dipilih</span>
         <button id="batalMassal" class="btn btn-light btn-sm px-3">Batal</button>
       </div>
 

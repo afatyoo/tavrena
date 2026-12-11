@@ -123,24 +123,37 @@ function perbaruiBarMassal() {
   if (info) info.textContent = `${terpilih.size} dipilih`;
 }
 
-async function siapkanAgentMassal() {
-  const pilih = document.getElementById("agentMassal");
-  if (!pilih || pilih.dataset.siap === "1") return;
+async function bukaPanelAgent() {
+  const panel = document.getElementById("panelAgent");
+  const menu = document.getElementById("menuAksi");
+  if (!panel) return;
+  menu.classList.add("d-none");
+
+  panel.innerHTML = '<div class="menu-judul">Assign ke agent</div>' +
+    '<button class="menu-item" data-aksi="assign:none"><i class="bi bi-x-circle"></i> Tanpa agent</button>' +
+    '<div class="menu-item text-muted small">Memuat daftar agent...</div>';
+  panel.classList.remove("d-none");
+
   try {
     const res = await apiRequest("/tickets/agents");
     if (res.status !== "success") return;
-    pilih.innerHTML = ['<option value="">Tanpa agent</option>']
-      .concat(res.agents.map(a => `<option value="${a.id}">${esc(a.name)} (${a.jumlah_open} Open)</option>`))
-      .join("");
-    pilih.dataset.siap = "1";
+    panel.innerHTML = '<div class="menu-judul">Assign ke agent</div>' +
+      '<button class="menu-item" data-aksi="assign:none"><i class="bi bi-x-circle"></i> Tanpa agent</button>' +
+      res.agents.map(a => `<button class="menu-item" data-aksi="assign:${a.id}">
+        <i class="bi bi-person"></i> ${esc(a.name)}
+        <span class="text-muted ms-auto" style="font-family:var(--mono);font-size:.68rem">${a.jumlah_open} Open</span>
+      </button>`).join("");
   } catch (e) {
-    // daftar agent gagal dimuat, aksi assign dibiarkan kosong
+    panel.innerHTML = '<div class="menu-item text-muted small">Gagal memuat daftar agent</div>';
   }
 }
 
-async function jalankanMassal() {
-  const aksi = document.getElementById("aksiMassal").value;
-  if (!aksi) { tampilAlertTiket("Pilih aksi dulu."); return; }
+async function jalankanMassal(aksi) {
+  if (!aksi) { tampilAlertTiket("Pilih aksi dulu dari menu."); return; }
+  if (!terpilih.size) { tampilAlertTiket("Belum ada tiket yang dipilih."); return; }
+
+  document.getElementById("menuAksi").classList.add("d-none");
+  document.getElementById("panelAgent").classList.add("d-none");
 
   const body = { ids: [...terpilih] };
   if (aksi === "delete") {
@@ -154,14 +167,14 @@ async function jalankanMassal() {
   } else if (aksi.startsWith("status:")) {
     body.action = "status";
     body.status = aksi.split(":")[1];
-  } else if (aksi === "assign") {
+  } else if (aksi.startsWith("assign:")) {
     body.action = "assign";
-    const agen = document.getElementById("agentMassal").value;
-    body.agent_id = agen ? Number(agen) : null;
+    const nilai = aksi.split(":")[1];
+    body.agent_id = nilai === "none" ? null : Number(nilai);
   }
 
-  const tombol = document.getElementById("jalankanMassal");
-  tombol.disabled = true;
+  const tombol = document.getElementById("batalMassal");
+  if (tombol) tombol.disabled = true;
   try {
     const res = await apiRequest("/tickets/bulk", "POST", body);
     if (res.status === "success") {
@@ -208,7 +221,7 @@ async function kirimTiket(form) {
   } catch (e) {
     if (kotakModal) kotakModal.innerHTML = `<div class="alert-tv err">Tidak bisa terhubung ke server.</div>`;
   } finally {
-    tombol.disabled = false;
+    if (tombol) tombol.disabled = false;
   }
 }
 
@@ -244,11 +257,10 @@ function siapkanHalamanTiket() {
   if (pilihUrutan) pilihUrutan.value = daftarTiket.sort;
 
   // Agent hanya boleh mengubah status lewat aksi massal, bukan assign/hapus
-  const pilihAksi = document.getElementById("aksiMassal");
-  if (pilihAksi && pengguna().role === "agent") {
-    [...pilihAksi.options].forEach(o => {
-      if (o.value === "assign" || o.value === "delete") o.remove();
-    });
+  if (pengguna().role === "agent") {
+    document.querySelectorAll('#menuAksi [data-aksi="assign"], #menuAksi [data-aksi="delete"]')
+      .forEach(el => el.remove());
+    document.querySelector("#menuAksi .menu-pisah")?.remove();
   }
 
   gambarTabStatus();
@@ -266,11 +278,10 @@ function siapkanHalamanTiket() {
     daftarTiket.status = tombol.dataset.status;
     daftarTiket.offset = 0;
     // Agent hanya boleh mengubah status lewat aksi massal, bukan assign/hapus
-  const pilihAksi = document.getElementById("aksiMassal");
-  if (pilihAksi && pengguna().role === "agent") {
-    [...pilihAksi.options].forEach(o => {
-      if (o.value === "assign" || o.value === "delete") o.remove();
-    });
+  if (pengguna().role === "agent") {
+    document.querySelectorAll('#menuAksi [data-aksi="assign"], #menuAksi [data-aksi="delete"]')
+      .forEach(el => el.remove());
+    document.querySelector("#menuAksi .menu-pisah")?.remove();
   }
 
   gambarTabStatus();
@@ -378,14 +389,38 @@ function siapkanHalamanTiket() {
     perbaruiBarMassal();
   });
 
-  document.getElementById("aksiMassal")?.addEventListener("change", async e => {
-    const pilihAgent = document.getElementById("agentMassal");
-    const perluAgent = e.target.value === "assign";
-    pilihAgent.classList.toggle("d-none", !perluAgent);
-    if (perluAgent) await siapkanAgentMassal();
+  // Menu aksi bertema (pengganti <select> bawaan browser)
+  const menuAksi = document.getElementById("menuAksi");
+  const panelAgent = document.getElementById("panelAgent");
+  const tombolAksi = document.getElementById("tombolAksi");
+
+  tombolAksi?.addEventListener("click", e => {
+    e.stopPropagation();
+    const terbuka = !menuAksi.classList.contains("d-none");
+    menuAksi.classList.toggle("d-none", terbuka);
+    panelAgent.classList.add("d-none");
+    tombolAksi.setAttribute("aria-expanded", String(!terbuka));
   });
 
-  document.getElementById("jalankanMassal")?.addEventListener("click", jalankanMassal);
+  document.addEventListener("click", e => {
+    if (e.target.closest("#tombolAksi, #menuAksi, #panelAgent")) return;
+    menuAksi?.classList.add("d-none");
+    panelAgent?.classList.add("d-none");
+    tombolAksi?.setAttribute("aria-expanded", "false");
+  });
+
+  menuAksi?.addEventListener("click", e => {
+    const item = e.target.closest("[data-aksi]");
+    if (!item) return;
+    const aksi = item.dataset.aksi;
+    if (aksi === "assign") bukaPanelAgent();
+    else jalankanMassal(aksi);
+  });
+
+  panelAgent?.addEventListener("click", e => {
+    const item = e.target.closest("[data-aksi]");
+    if (item) jalankanMassal(item.dataset.aksi);
+  });
 
   const form = document.getElementById("tiketForm");
   form?.addEventListener("submit", e => {

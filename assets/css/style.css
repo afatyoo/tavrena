@@ -178,6 +178,22 @@ h6{font-size:1.05rem}
 .modal-header h5{font-weight:800;letter-spacing:-.03em;font-size:1.5rem}
 .bg-white{background:var(--ink)!important}
 
+/* ---------- menu aksi massal ---------- */
+.menu-aksi{position:absolute;top:calc(100% + 6px);left:0;z-index:45;min-width:230px;
+           padding:6px;box-shadow:6px 6px 0 var(--violet);background:var(--ink-2);border:1.5px solid var(--dark)}
+#panelAgent{top:calc(100% + 6px);left:0;min-width:250px}
+.bar-massal{position:relative}
+.menu-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;
+           border:0;padding:9px 11px;border-radius:3px;font-size:.85rem;color:var(--paper)}
+.menu-item:hover{background:var(--ink-3)}
+.menu-item i{font-size:.95rem;color:var(--violet)}
+.menu-item.text-danger,.menu-item.text-danger i{color:var(--high)}
+.menu-judul{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+            color:var(--mute);padding:6px 11px}
+.menu-pisah{height:1.5px;background:var(--line);margin:5px 8px}
+html[data-bs-theme="dark"] .menu-aksi{background:#141419;border-color:var(--line);box-shadow:6px 6px 0 var(--violet-d)}
+html[data-bs-theme="dark"] .menu-item:hover{background:#1D1D24}
+
 /* ---------- tenggat / SLA ---------- */
 .sla{font-family:var(--mono);font-size:.64rem;padding:2px 6px;border-radius:2px;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em}
 .sla-aman{background:var(--ink-3);color:var(--mute);border:1px solid var(--line)}
