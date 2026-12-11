@@ -1,7 +1,7 @@
 // Lonceng notifikasi: badge jumlah belum dibaca, panel pemberitahuan,
 // dan pemeriksaan berkala (polling) setiap 30 detik.
 
-const JEDA_POLLING = 30000;
+const JEDA_POLLING = 15000;
 let jamNotifikasi = null;
 
 const LABEL_JENIS = {

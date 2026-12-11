@@ -7,6 +7,8 @@ const TRANSISI_STATUS = {
 };
 
 const ID_TIKET = new URLSearchParams(location.search).get("id");
+const JEDA_SEGAR = 7000;  // percikkan data tiket: 7 detik
+let capData = "";         // sidik isi terakhir, supaya tidak render ulang sia-sia
 const detail = { tiket: null, pesan: [], lampiran: [], event: [], memuat: false };
 
 function pengguna() {
@@ -413,7 +415,7 @@ function gambarDetail() {
   if (hapus) hapus.classList.toggle("d-none", !pengelola());
 }
 
-async function muatDetail() {
+async function muatDetail(ulang = false) {
   if (!ID_TIKET) {
     tampilGagal("Alamat halaman tidak memuat id tiket.");
     return;
@@ -424,6 +426,17 @@ async function muatDetail() {
       tampilGagal(res.message || "Tiket tidak ditemukan.");
       return;
     }
+
+    // Periksa apakah isinya berubah sebelum render ulang, supaya halaman
+    // tidak berkedip saat pemeriksaan otomatis berjalan
+    const sidik = JSON.stringify([
+      res.ticket.status, res.ticket.severity, res.ticket.is_triaged,
+      res.ticket.satisfaction, res.ticket.assigned_to,
+      res.messages.length, res.messages.length ? res.messages[res.messages.length - 1].id : 0,
+    ]);
+    if (ulang && sidik === capData) return;
+    capData = sidik;
+
     detail.tiket = res.ticket;
     detail.pesan = res.messages;
 
@@ -559,4 +572,18 @@ document.getElementById("pilihAgent")?.addEventListener("change", e => assignAge
 
 document.getElementById("tombolHapus")?.addEventListener("click", hapusTiket);
 
-muatDetail();
+// ---------- pemeriksaan berkala supaya pesan & status terasa langsung ----------
+function mulaiSegar() {
+  muatDetail();
+  setInterval(() => {
+    if (document.hidden) return;          // hemat kuota saat tab tidak dilihat
+    muatDetail(true);
+  }, JEDA_SEGAR);
+
+  // saat tab kembali aktif, langsung periksa sekali
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) muatDetail(true);
+  });
+}
+
+mulaiSegar();

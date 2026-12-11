@@ -69,11 +69,16 @@ function inisial(nama) {
 }
 
 // Kartu tiket: dipakai user dan agent (gaya ticket stub di style.css)
-function kartuTiket(t) {
+// kalau bolehPilih = true, kartu diberi checkbox untuk aksi massal
+function kartuTiket(t, bolehPilih = false) {
   const agent = t.agent ? esc(t.agent.name) : "belum ada agent";
+  const centang = bolehPilih
+    ? `<input type="checkbox" class="form-check-input centang-tiket me-2"
+              data-centang="${t.id}" aria-label="Pilih tiket ${t.id}">`
+    : "";
   return `<div class="tiket" data-id="${t.id}" role="button" tabindex="0">
     <div class="d-flex justify-content-between align-items-start gap-2">
-      <span class="small text-muted">#${t.id}</span>${stBadge(t.status)}
+      <span class="small text-muted">${centang}#${t.id}</span>${stBadge(t.status)}
     </div>
     <div class="fw-semibold my-1">${esc(t.title)}</div>
     <div class="d-flex justify-content-between align-items-center small gap-2">
@@ -103,7 +108,7 @@ function barisTiket(t) {
   </tr>`;
 }
 
-function renderDaftarTiket(wadah, daftar, mode = "kartu") {
+function renderDaftarTiket(wadah, daftar, mode = "kartu", bolehPilih = false) {
   if (!wadah) return;
   if (!daftar.length) {
     wadah.innerHTML = mode === "tabel"
@@ -111,5 +116,6 @@ function renderDaftarTiket(wadah, daftar, mode = "kartu") {
       : '<div class="empty">Tidak ada tiket yang cocok</div>';
     return;
   }
-  wadah.innerHTML = daftar.map(mode === "tabel" ? barisTiket : kartuTiket).join("");
+  wadah.innerHTML = daftar.map(t =>
+    mode === "tabel" ? barisTiket(t) : kartuTiket(t, bolehPilih)).join("");
 }

@@ -56,7 +56,7 @@ function gambarHasil() {
   const info = document.getElementById("infoJumlah");
 
   renderDaftarTiket(daftarTiket.tabel ? tabel : kartu, daftarTiket.tickets,
-    daftarTiket.tabel ? "tabel" : "kartu");
+    daftarTiket.tabel ? "tabel" : "kartu", bolehMassal());
 
   if (info) {
     info.textContent = daftarTiket.total
@@ -243,6 +243,14 @@ function siapkanHalamanTiket() {
   const pilihUrutan = document.getElementById("filterUrutan");
   if (pilihUrutan) pilihUrutan.value = daftarTiket.sort;
 
+  // Agent hanya boleh mengubah status lewat aksi massal, bukan assign/hapus
+  const pilihAksi = document.getElementById("aksiMassal");
+  if (pilihAksi && pengguna().role === "agent") {
+    [...pilihAksi.options].forEach(o => {
+      if (o.value === "assign" || o.value === "delete") o.remove();
+    });
+  }
+
   gambarTabStatus();
 
   const wadahKartu = document.getElementById("list");
@@ -257,7 +265,15 @@ function siapkanHalamanTiket() {
     if (!tombol) return;
     daftarTiket.status = tombol.dataset.status;
     daftarTiket.offset = 0;
-    gambarTabStatus();
+    // Agent hanya boleh mengubah status lewat aksi massal, bukan assign/hapus
+  const pilihAksi = document.getElementById("aksiMassal");
+  if (pilihAksi && pengguna().role === "agent") {
+    [...pilihAksi.options].forEach(o => {
+      if (o.value === "assign" || o.value === "delete") o.remove();
+    });
+  }
+
+  gambarTabStatus();
     muatTiket();
   });
 
@@ -332,14 +348,17 @@ function siapkanHalamanTiket() {
 
   // Aksi massal (agent, manager, super_admin)
   const tabel = document.getElementById("tabelTiket");
-  tabel?.addEventListener("change", e => {
+  const kartu = document.getElementById("list");
+  const hitungCentang = e => {
     const kotak = e.target.closest("[data-centang]");
     if (!kotak) return;
     const id = Number(kotak.dataset.centang);
     if (kotak.checked) terpilih.add(id);
     else terpilih.delete(id);
     perbaruiBarMassal();
-  });
+  };
+  tabel?.addEventListener("change", hitungCentang);
+  kartu?.addEventListener("change", hitungCentang);
 
   document.getElementById("centangSemua")?.addEventListener("change", e => {
     const semua = e.target.checked;
@@ -353,7 +372,7 @@ function siapkanHalamanTiket() {
 
   document.getElementById("batalMassal")?.addEventListener("click", () => {
     terpilih.clear();
-    tabel.querySelectorAll("[data-centang]").forEach(k => (k.checked = false));
+    document.querySelectorAll("[data-centang]").forEach(k => (k.checked = false));
     const semua = document.getElementById("centangSemua");
     if (semua) semua.checked = false;
     perbaruiBarMassal();
@@ -376,6 +395,18 @@ function siapkanHalamanTiket() {
 
   muatRingkasan();
   muatTiket();
+
+  // Daftar ikut diperiksa berkala supaya status baru dari agent kelihatan
+  setInterval(() => {
+    if (document.hidden) return;
+    if (terpilih.size) return;   // jangan ganggu saat user sedang memilih tiket
+    muatTiket();
+    muatRingkasan();
+  }, 15000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { muatTiket(); muatRingkasan(); }
+  });
 
   // Menu "Buat Tiket" di layout.js mengarah ke tickets.html#baru
   if (location.hash === "#baru") {
