@@ -75,6 +75,7 @@ Saran: sekali-sebulan salin satu dump ke luar server (laptop atau storage lain),
 ## 4. Lampiran
 
 - Disimpan di volume `uploads` → di dalam container `/data/uploads`
+- **nginx wajib punya `client_max_body_size 8m`** di blok `location /`. Batas bawaan nginx hanya 1 MB, sehingga unggahan di atas 1 MB dibalas `413 Request Entity Too Large` walaupun aplikasi mengizinkan sampai 5 MB. Nilai 8m memberi ruang untuk berkas 5 MB ditambah overhead `multipart/form-data`
 - Jangan mengubah volume ini tanpa memindahkan isinya, karena baris `attachments` di database hanya menyimpan nama file acak
 - Batas: 5 MB per file, 10 file per tiket, jenis PNG/JPEG/GIF/WEBP/PDF
 
@@ -139,3 +140,5 @@ Backup konfigurasi sebelum perubahan: `/root/ssh-backup/sshd_config.*` dan `/roo
 | Email tidak terkirim | `docker compose logs app \| grep mailer`, cek port 587 ke `wallet` |
 | Lampiran 404 | file di volume hilang; cek `docker compose exec app ls /data/uploads` |
 | Tampilan tidak berubah setelah update | lupa `--build` pada `docker compose up` |
+| Unggah lampiran 413 Request Entity Too Large | `client_max_body_size` nginx belum disetel (bawaan 1 MB) |
+| Pesan/status tidak berubah di layar | halaman memeriksa tiap 7 detik; kalau macet, cek `/api/tickets/<id>/messages` dan tab Network |
