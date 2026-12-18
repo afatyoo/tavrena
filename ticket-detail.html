@@ -28,80 +28,81 @@
     <div id="gagalTiket" class="d-none"></div>
 
     <div id="isiTiket" class="d-none">
-      <section class="glass p-3 p-lg-4 mb-3">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-          <div>
-            <div class="small text-muted" id="jejakTiket"></div>
-            <h1 class="h6 fw-bold mb-2" id="judulTiket" style="font-size:1.6rem;letter-spacing:-.03em"></h1>
-            <div id="badgeTiket" class="d-flex gap-2 flex-wrap"></div>
-          </div>
-          <div class="text-md-end">
-            <div class="small text-muted" id="infoAgent"></div>
-            <div class="small text-muted" id="infoTriase"></div>
-            <div class="small text-muted" id="infoTenggat"></div>
-            <button id="tombolHapus" class="btn btn-light btn-sm mt-2 d-none"><i class="bi bi-trash"></i> Hapus tiket</button>
-          </div>
+      <div id="alertDetail" class="alert-detail" role="status"></div>
+      <div class="detail-grid">
+        <div class="detail-utama">
+          <section class="glass detail-chat">
+            <header class="detail-kepala">
+              <div class="small text-muted" id="jejakTiket"></div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <h1 class="detail-judul" id="judulTiket"></h1>
+                <div id="badgeTiket" class="d-flex gap-2 flex-wrap"></div>
+              </div>
+              <div id="deskripsiTiket" class="detail-deskripsi"></div>
+            </header>
+
+            <h2 class="visually-hidden">Percakapan</h2>
+            <div class="chat" id="chat" role="log" aria-label="Percakapan tiket" tabindex="0"></div>
+
+            <form id="formBalasan" class="chat-form" novalidate>
+              <textarea id="balasan" rows="1" placeholder="Tulis balasan..." aria-label="Tulis balasan" autocomplete="off" maxlength="2000"></textarea>
+              <button type="submit" class="btn btn-tv" title="Kirim" aria-label="Kirim balasan"><i class="bi bi-send"></i></button>
+            </form>
+            <p id="catatanSelesai" class="small text-muted mb-0 d-none">
+              <i class="bi bi-lock"></i> Tiket ini sudah Complete. Buka kembali dulu kalau mau membalas.
+            </p>
+          </section>
+
+          <section id="kartuRating" class="glass detail-panel d-none"></section>
         </div>
 
-        <div class="mt-3 pt-3" style="border-top:1.5px dashed var(--line)">
-          <div id="deskripsiTiket" style="white-space:pre-wrap"></div>
-        </div>
+        <aside class="detail-samping" aria-label="Info dan penanganan tiket">
+          <section class="glass detail-panel">
+            <h2 class="detail-subjudul">Info tiket</h2>
+            <dl class="detail-info">
+              <dt>Ditangani</dt><dd id="infoAgent"></dd>
+              <dt>Gangguan</dt><dd id="infoGangguan"></dd>
+              <dt>Severity</dt><dd id="infoTriase"></dd>
+              <dt>Tenggat</dt><dd id="infoTenggat"></dd>
+            </dl>
 
-        <div id="panelAksi" class="d-none d-flex flex-wrap align-items-end gap-3 mt-3 pt-3" style="border-top:1.5px dashed var(--line)">
-          <div>
-            <div class="small text-muted mb-2">Ubah status</div>
-            <div class="d-flex gap-2 flex-wrap" id="tombolStatus"></div>
-          </div>
-          <div id="kolomSeverity" class="d-none">
-            <div class="small text-muted mb-2">Nilai severity</div>
-            <div class="d-flex gap-2 flex-wrap" id="tombolSeverity"></div>
-          </div>
-          <div id="kolomAssign" class="d-none ms-md-auto">
-            <label for="pilihAgent" class="small text-muted d-block mb-2">Assign ke agent</label>
-            <select id="pilihAgent" class="form-select form-select-sm" style="min-width:200px" aria-label="Assign ke agent"></select>
-          </div>
-        </div>
-      </section>
+            <div id="panelAksi" class="detail-aksi d-none">
+              <div>
+                <div class="small text-muted mb-1">Ubah status</div>
+                <div class="d-flex gap-2 flex-wrap" id="tombolStatus"></div>
+              </div>
+              <div id="kolomSeverity" class="d-none">
+                <div class="small text-muted mb-1">Nilai severity</div>
+                <div class="d-flex gap-2 flex-wrap" id="tombolSeverity"></div>
+              </div>
+              <div id="kolomAssign" class="d-none">
+                <label for="pilihAgent" class="small text-muted d-block mb-1">Assign ke agent</label>
+                <select id="pilihAgent" class="form-select form-select-sm" aria-label="Assign ke agent"></select>
+              </div>
+              <button id="tombolHapus" class="btn btn-light btn-sm align-self-start d-none"><i class="bi bi-trash"></i> Hapus tiket</button>
+            </div>
+          </section>
 
-      <section class="glass p-3 p-lg-4 mb-3">
-        <h2 class="h6 fw-bold mb-0">Lampiran</h2>
-        <p class="text-muted small mb-3">Gambar atau PDF, maksimal 5 MB per file</p>
+          <section class="glass detail-panel">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <h2 class="detail-subjudul mb-0">Lampiran</h2>
+              <form id="formLampiran" enctype="multipart/form-data">
+                <input id="berkasLampiran" type="file" class="visually-hidden" tabindex="-1" aria-label="Pilih file lampiran"
+                       accept="image/png,image/jpeg,image/gif,image/webp,application/pdf">
+                <button id="tombolUnggah" type="button" class="btn btn-light btn-sm" title="Gambar atau PDF, maksimal 5 MB">
+                  <i class="bi bi-paperclip"></i> Tambah
+                </button>
+              </form>
+            </div>
+            <div id="daftarLampiran" class="d-flex flex-column gap-2"></div>
+          </section>
 
-        <div id="daftarLampiran" class="d-flex flex-column gap-2 mb-3"></div>
-
-        <form id="formLampiran" class="d-flex flex-wrap gap-2 align-items-center" enctype="multipart/form-data">
-          <input id="berkasLampiran" type="file" class="form-control form-control-sm"
-                 accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" style="max-width:320px">
-          <button id="tombolUnggah" type="submit" class="btn btn-light btn-sm px-3">
-            <i class="bi bi-paperclip"></i> Unggah
-          </button>
-        </form>
-      </section>
-
-      <section class="glass p-3 p-lg-4">
-        <h2 class="h6 fw-bold mb-0">Percakapan</h2>
-        <p class="text-muted small mb-3">Percakapan antara pembuat tiket dan agent</p>
-
-        <div class="chat mb-3" id="chat" role="log" aria-label="Percakapan tiket" tabindex="0"></div>
-
-        <form id="formBalasan" class="chat-form" novalidate>
-          <textarea id="balasan" rows="1" placeholder="Tulis balasan..." aria-label="Tulis balasan" autocomplete="off" maxlength="2000"></textarea>
-          <button type="submit" class="btn btn-tv" title="Kirim" aria-label="Kirim balasan"><i class="bi bi-send"></i></button>
-        </form>
-        <p id="catatanSelesai" class="small text-muted mb-0 d-none">
-          <i class="bi bi-lock"></i> Tiket ini sudah Complete. Buka kembali dulu kalau mau membalas.
-        </p>
-
-        <div id="alertDetail" class="mt-3"></div>
-      </section>
-
-      <section id="kartuRating" class="glass p-3 p-lg-4 mt-3 d-none"></section>
-
-      <section class="glass p-3 p-lg-4 mt-3">
-        <h2 class="h6 fw-bold mb-0">Riwayat Aktivitas</h2>
-        <p class="text-muted small mb-3">Siapa mengubah apa dan kapan, terbaru di atas</p>
-        <div id="riwayatAktivitas" class="d-flex flex-column gap-2"></div>
-      </section>
+          <section class="glass detail-panel">
+            <h2 class="detail-subjudul">Riwayat Aktivitas</h2>
+            <div id="riwayatAktivitas" class="d-flex flex-column"></div>
+          </section>
+        </aside>
+      </div>
     </div>
   </main>
 </div>

@@ -38,9 +38,15 @@ function bolehNilaiSeverity() {
   return orangStaf();
 }
 
+let jedaAlert = null;
+
+// Pesan melayang di atas halaman, hilang sendiri supaya tidak menutupi isi
 function tampilAlertDetail(pesan, jenis = "err") {
   const kotak = document.getElementById("alertDetail");
-  if (kotak) kotak.innerHTML = pesan ? `<div class="alert-tv ${jenis}">${esc(pesan)}</div>` : "";
+  if (!kotak) return;
+  clearTimeout(jedaAlert);
+  kotak.innerHTML = pesan ? `<div class="alert-tv ${jenis}">${esc(pesan)}</div>` : "";
+  if (pesan) jedaAlert = setTimeout(() => (kotak.innerHTML = ""), jenis === "ok" ? 4000 : 8000);
 }
 
 function labelTransisi(sekarang, tujuan) {
@@ -58,32 +64,19 @@ function gambarKepala() {
   document.getElementById("badgeTiket").innerHTML = `${sevBadge(t.severity, t.is_triaged)} ${stBadge(t.status)}`;
   document.getElementById("deskripsiTiket").textContent = t.description;
 
-  const agent = t.agent ? esc(t.agent.name) : "belum di-assign";
-  document.getElementById("infoAgent").innerHTML =
-    `<i class="bi bi-person-badge"></i> Ditangani: ${agent}`;
-
-  const bagianTriase = [];
-  if (t.impact) bagianTriase.push(`Gangguan dilaporkan: ${esc(labelImpact(t.impact))}`);
-  if (t.is_triaged) {
-    bagianTriase.push(`Dinilai ${esc(t.triager ? t.triager.name : "agent")}`);
-  } else {
-    bagianTriase.push("Severity belum dinilai");
-  }
-  document.getElementById("infoTriase").textContent = bagianTriase.join(" · ");
+  document.getElementById("infoAgent").textContent = t.agent ? t.agent.name : "Belum di-assign";
+  document.getElementById("infoGangguan").textContent = t.impact ? labelImpact(t.impact) : "Tidak diisi";
+  document.getElementById("infoTriase").textContent = t.is_triaged
+    ? `${t.severity}, dinilai ${t.triager ? t.triager.name : "agent"}` : "Belum dinilai";
 
   const tenggat = document.getElementById("infoTenggat");
-  if (tenggat) {
-    const sisa = sisaTenggat(t);
-    if (!t.sla_due) {
-      tenggat.textContent = "Tenggat: menunggu penilaian severity";
-      tenggat.className = "small text-muted";
-    } else if (!sisa) {
-      tenggat.textContent = `Tenggat: ${new Date(t.sla_due).toLocaleString("id-ID")} (selesai)`;
-      tenggat.className = "small text-muted";
-    } else {
-      tenggat.textContent = `Tenggat: ${new Date(t.sla_due).toLocaleString("id-ID")} — ${sisa.teks}`;
-      tenggat.className = sisa.terlambat ? "small sla sla-lewat" : "small sla sla-aman";
-    }
+  if (!t.sla_due) {
+    tenggat.textContent = "Menunggu penilaian severity";
+  } else {
+    const waktu = new Date(t.sla_due).toLocaleString("id-ID", {
+      day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+    tenggat.innerHTML = `${esc(waktu)} ${badgeTenggat(t) || '<span class="text-muted">(selesai)</span>'}`;
   }
 
   // Pemilik tiket hanya bisa membalas, jadi tombol status dan assign disembunyikan
@@ -249,7 +242,7 @@ function gambarLampiran() {
   if (!wadah) return;
 
   if (!detail.lampiran.length) {
-    wadah.innerHTML = '<div class="empty">Belum ada lampiran</div>';
+    wadah.innerHTML = '<div class="small text-muted">Belum ada. Gambar atau PDF, maksimal 5 MB.</div>';
     return;
   }
 
@@ -363,7 +356,7 @@ function gambarRiwayat() {
   if (!wadah) return;
 
   if (!detail.event.length) {
-    wadah.innerHTML = '<div class="empty">Belum ada aktivitas tercatat</div>';
+    wadah.innerHTML = '<div class="small text-muted">Belum ada aktivitas tercatat</div>';
     return;
   }
 
@@ -661,6 +654,14 @@ document.getElementById("riwayatAktivitas")?.addEventListener("click", e => {
 });
 
 document.getElementById("formLampiran")?.addEventListener("submit", unggahLampiran);
+
+// Tombol Tambah membuka pemilih file, lalu file langsung diunggah setelah dipilih
+document.getElementById("tombolUnggah")?.addEventListener("click", () =>
+  document.getElementById("berkasLampiran").click());
+
+document.getElementById("berkasLampiran")?.addEventListener("change", e => {
+  if (e.target.files.length) e.target.form.requestSubmit();
+});
 
 document.getElementById("pilihAgent")?.addEventListener("change", e => assignAgent(e.target.value));
 

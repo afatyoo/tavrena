@@ -190,6 +190,35 @@ h6{font-size:1.05rem}
 .chat-form textarea::placeholder{color:var(--mute)}
 .chat-form .btn{width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;padding:0;border-radius:50%}
 
+/* ---------- detail tiket: chat di tengah, info di samping ---------- */
+.alert-detail{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:1050;width:max-content;max-width:calc(100vw - 32px)}
+.alert-detail .alert-tv{margin:0;box-shadow:0 6px 24px rgba(10,10,13,.18)}
+.detail-grid{display:grid;gap:16px;align-items:start}
+.detail-utama,.detail-samping{display:grid;gap:16px;min-width:0}
+.detail-chat{padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.detail-judul{font-size:1.35rem;font-weight:800;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
+.detail-deskripsi{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;max-height:110px;overflow-y:auto}
+.detail-panel{padding:16px}
+.detail-subjudul{font-size:.95rem;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
+.detail-info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:.86rem}
+.detail-info dt{color:var(--mute);font-weight:400}
+.detail-info dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.detail-aksi{display:flex;flex-direction:column;gap:12px;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--line)}
+.detail-samping .lampiran-kartu{padding:8px;gap:10px}
+.detail-samping .lampiran-gambar img,.detail-samping .lampiran-ikon{width:36px;height:36px}
+.detail-samping .riwayat-baris{border:0;border-bottom:1px dashed var(--line);border-radius:0;background:transparent;padding:8px 0;gap:10px}
+.detail-samping .riwayat-baris:last-of-type{border-bottom:0}
+.detail-samping .riwayat-ikon{width:26px;height:26px}
+@media (min-width:768px) and (max-width:1199.98px){
+  .detail-samping{grid-template-columns:1fr 1fr;align-items:start}
+}
+@media (min-width:1200px){
+  .detail-grid{grid-template-columns:minmax(0,1fr) 320px}
+  .detail-chat .chat{height:calc(100vh - 330px);min-height:360px;max-height:none}
+  /* kalau kartu rating tampil, chat dipendekkan supaya ratingnya ikut terlihat */
+  .detail-utama:has(#kartuRating:not(.d-none)) .chat{height:calc(100vh - 540px);min-height:240px}
+}
+
 /* ---------- controls ---------- */
 .btn-tv{background:var(--lime);color:var(--dark);border:1.5px solid var(--dark);border-radius:4px;font-weight:800;letter-spacing:-.01em;transition:transform .12s,box-shadow .12s}
 .btn-tv:hover,.btn-tv:focus{background:var(--lime);color:var(--dark);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--violet)}

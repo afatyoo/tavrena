@@ -80,6 +80,7 @@ Kedua font dimuat dari Google Fonts.
 | Badge status | `.st .st-Open` dan seterusnya | Sama dengan badge severity |
 | Tombol utama | `.btn-tv` | Latar kuning, garis hitam, bayangan solid |
 | Menu aktif | `.sidebar .nav-link.active` | Latar kuning, bayangan violet |
+| Halaman tiket | `.detail-grid` | Chat di kolom utama. Info, aksi, lampiran, dan riwayat di kolom samping 320px. Di bawah 1200px kolom samping turun ke bawah chat |
 | Bubble chat | `.bubble.me`, `.bubble.them` | Pesan sendiri violet di kanan, pesan orang lain di kiri dengan avatar, nama, dan role. Ada pemisah tanggal dan jam kirim |
 | Chip role | `.role-chip` | Kuning kecil di samping nama |
 
