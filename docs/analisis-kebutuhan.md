@@ -18,7 +18,7 @@ PIC: Said Anwari · Issue #3
 | F01 | Daftar akun dengan nama, email, dan password | User |
 | F02 | Akun aktif setelah link konfirmasi di email diklik | User |
 | F03 | Login dan logout | Semua |
-| F04 | Membuat tiket berisi judul, deskripsi, dan severity (High, Medium, Low) | User |
+| F04 | Membuat tiket berisi judul, deskripsi, dan tingkat gangguan (opsional) | User |
 | F05 | Melihat daftar tiket sendiri beserta statusnya | User |
 | F06 | Mengirim dan membaca pesan di setiap tiket (riwayat pesan) | User, Agent |
 | F07 | Melihat antrean tiket yang diurutkan berdasarkan prioritas | Agent |
@@ -29,6 +29,7 @@ PIC: Said Anwari · Issue #3
 | F12 | Mencari tiket dengan kata kunci dan filter status, severity, agent | Agent, Manager |
 | F13 | Mengubah dan menghapus tiket | Manager, Super Admin |
 | F14 | Menambah, mengubah role, dan menonaktifkan akun | Super Admin |
+| F15 | Menetapkan severity (High, Medium, Low) | Agent, Manager, Super Admin |
 
 ## 3. Kebutuhan non fungsional
 
@@ -46,12 +47,13 @@ PIC: Said Anwari · Issue #3
 ### User
 - Sebagai user, saya ingin mendaftar dengan email supaya bisa membuat tiket.
 - Sebagai user, saya ingin menerima link konfirmasi supaya akun saya tidak dipakai orang lain.
-- Sebagai user, saya ingin memilih severity saat membuat tiket supaya masalah mendesak ditangani lebih dulu.
+- Sebagai user, saya ingin menyebutkan tingkat gangguan supaya staf tahu dampak masalah saya.
 - Sebagai user, saya ingin melihat status tiket supaya tahu keluhan saya sudah sampai mana.
 - Sebagai user, saya ingin membalas pesan agent di tiket yang sama supaya percakapan tidak tercecer.
 
 ### Agent
 - Sebagai agent, saya ingin melihat antrean yang sudah diurutkan supaya tahu tiket mana yang dikerjakan dulu.
+- Sebagai agent, saya ingin menetapkan severity supaya antrean mengikuti tingkat keparahan yang sebenarnya.
 - Sebagai agent, saya ingin membaca riwayat pesan supaya tidak menanyakan ulang hal yang sudah dijawab.
 - Sebagai agent, saya ingin mengubah status menjadi Pending saat menunggu jawaban user.
 - Sebagai agent, saya ingin menandai tiket Complete setelah masalah selesai.
@@ -68,11 +70,12 @@ PIC: Said Anwari · Issue #3
 
 ## 5. Aturan bisnis
 
-1. Status hanya boleh berpindah Open ke Pending, Pending ke Complete, atau Pending kembali ke Open saat user membalas.
-2. Tiket Complete tidak bisa dibalas lagi. User membuat tiket baru jika masalah muncul kembali.
+1. Open bisa berpindah ke Pending atau Complete. Pending bisa berpindah ke Open atau Complete, dan otomatis kembali ke Open saat user membalas.
+2. Tiket Complete tidak bisa dibalas. Staf bisa membukanya kembali ke Open.
 3. Urutan antrean: bobot severity (High=3, Medium=2, Low=1) dari besar ke kecil, lalu tiket paling lama lebih dulu.
 4. Agent hanya bisa melihat dan mengubah tiket yang diberikan kepadanya.
 5. Akun yang belum dikonfirmasi tidak bisa login.
+6. Severity ditetapkan staf, bukan pelapor. Tiket yang belum dinilai diperlakukan sebagai Medium di antrean.
 
 ## 6. Batasan proyek
 

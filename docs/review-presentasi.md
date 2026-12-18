@@ -10,7 +10,7 @@ PIC: Muhammad Afatyo Ikhsan · Issue #23
 | Repo | hanya branch `main`, `main` = `origin/main`, working tree bersih | ✅ |
 | Kode | tidak ada kredensial di repo (`.env` masuk `.gitignore`) | ✅ |
 | Database | 7 migrasi (`002`–`008`) terdokumentasi dan sudah dijalankan di lokal + produksi | ✅ |
-| Pengujian | 10 berkas tes, 231 pemeriksaan, semua lolos | ✅ |
+| Pengujian | 10 berkas tes, 238 pemeriksaan, semua lolos | ✅ |
 | Dokumentasi | 23 berkas di `docs/`, termasuk kontrak API dan panduan operasional | ✅ |
 | Tampilan | desktop & mobile (390 px) tanpa overflow horizontal; mode gelap berfungsi | ✅ |
 | Keamanan | query berparameter, escape HTML, rate limit, cookie `Secure`, file sensitif 404 | ✅ |
@@ -51,7 +51,7 @@ Tips: pakai dua jendela browser (user dan agent) supaya alur balasan terlihat hi
 | 5:00–6:30 | **Andi (user)** | Baca notifikasi → balas tiket (status otomatis kembali Open) → lampirkan screenshot → rating bintang setelah agent menutup tiket |
 | 6:30–8:00 | **Rina (manager)** | Dashboard (severity, ketaatan tenggat) → tabel semua tiket → assign massal 2 tiket → ekspor CSV → buka file CSV di Excel |
 | 8:00–9:00 | **Afatyo (super admin)** | Kelola user: ubah role, nonaktifkan akun → tunjukkan akun nonaktif langsung tidak bisa masuk |
-| 9:00–10:00 | Afatyo | Slide 8–12: keamanan, 231 pengujian, produksi (HTTPS + email DKIM), pembagian tugas, penutup |
+| 9:00–10:00 | Afatyo | Slide 8–12: keamanan, 238 pengujian, produksi (HTTPS + email DKIM), pembagian tugas, penutup |
 
 Cadangan kalau waktu mepet: lewati bagian super admin dan ekspor CSV, langsung ke slide penutup.
 

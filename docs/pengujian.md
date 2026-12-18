@@ -12,8 +12,8 @@ Pengujian dilakukan pada aplikasi yang berjalan lewat Docker Compose (Flask + gu
 | Cara menjalankan | `docker compose up -d --build` |
 | Database | MySQL 8, skema dari `database/schema.sql`, data dari `database/seed.sql` |
 | Akun uji | semua akun seed memakai password `password123` |
-| Alat bantu | `curl`, skrip `tests/api_tickets_test.py`, Chrome headless (dump DOM + screenshot 390×844) |
-| Waktu | 7 Desember 2026 |
+| Alat bantu | `curl`, 10 skrip di folder `tests/`, Chrome headless |
+| Waktu | 7 Desember 2026, diulang untuk semua fitur pada 18 Desember 2026 |
 
 Akun seed yang dipakai:
 
@@ -28,14 +28,29 @@ Akun seed yang dipakai:
 
 ```bash
 docker compose up -d --build
-python3 tests/api_tickets_test.py
+for t in tests/*.py; do python3 "$t"; done
 ```
 
-Skrip tersebut memanggil API seperti browser (cookie session per role) dan mencetak `OK` / `GAGAL` untuk setiap pemeriksaan, lalu ringkasan di akhir.
+Jalankan di database baru supaya akun seed masih lengkap. Setiap skrip memanggil API seperti browser (cookie session per role) dan mencetak `OK` / `GAGAL` untuk setiap pemeriksaan, lalu ringkasan di akhir.
 
 ## 3. Hasil pengujian API
 
-Ringkasan: **63 pemeriksaan, 63 lolos, 0 gagal** (termasuk pengujian triase severity).
+Ringkasan pada 18 Desember 2026: **238 pemeriksaan, 238 lolos, 0 gagal**.
+
+| Berkas | Cakupan | Hasil |
+|---|---|---|
+| `api_tickets_test.py` | CRUD, filter, hak akses, triase, status, pesan | 67/67 |
+| `api_users_test.py` | kelola user dan role | 27/27 |
+| `api_attachments_test.py` | lampiran dan hak unduh | 25/25 |
+| `api_bulk_rating_test.py` | aksi massal dan rating | 23/23 |
+| `api_sla_test.py` | tenggat dan kolom Terlambat di CSV | 20/20 |
+| `api_events_test.py` | riwayat aktivitas dan ekspor CSV | 19/19 |
+| `api_profile_test.py` | profil dan ganti password | 17/17 |
+| `api_reset_test.py` | lupa password | 17/17 |
+| `api_notifications_test.py` | notifikasi | 15/15 |
+| `api_ratelimit_test.py` | batas percobaan login | 8/8 |
+
+Tabel di bawah menjelaskan skenario utama dari pengujian 7 Desember.
 
 ### 3.1 Registrasi, login, dan session (#9)
 
@@ -71,7 +86,7 @@ Ringkasan: **63 pemeriksaan, 63 lolos, 0 gagal** (termasuk pengujian triase seve
 | 18 | Buat tiket valid | 201, status `Open`, langsung dapat agent | Sesuai |
 | 19 | Judul kurang dari 3 karakter | 400 | Sesuai |
 | 20 | Deskripsi kurang dari 10 karakter | 400 | Sesuai |
-| 21 | Severity di luar High/Medium/Low | 400 | Sesuai |
+| 21 | Tingkat gangguan di luar High/Medium/Low | 400 | Sesuai |
 | 22 | User melihat daftar tiket | hanya tiket yang dia buat | Sesuai |
 | 23 | Agent melihat daftar tiket | hanya tiket yang di-assign ke dia | Sesuai |
 | 24 | Manager melihat daftar tiket | semua tiket tenant | Sesuai |
@@ -91,7 +106,7 @@ Ringkasan: **63 pemeriksaan, 63 lolos, 0 gagal** (termasuk pengujian triase seve
 | 38 | Super admin assign | 200 | Sesuai |
 | 39 | Pembuat tiket mengubah tiket saat `Open` | 200 | Sesuai |
 | 40 | Ubah `status` lewat `PATCH` biasa | 400 (diarahkan ke endpoint status) | Sesuai |
-| 41 | Manager mengubah severity | 200 | Sesuai |
+| 41 | Manager menetapkan severity lewat endpoint triase | 200 | Sesuai |
 | 42 | User menghapus tiket | 403 | Sesuai |
 | 43 | Agent menghapus tiket | 403 | Sesuai |
 | 44 | Manager menghapus tiket | 200, detail berikutnya 404 | Sesuai |
@@ -150,6 +165,12 @@ Diuji dengan Chrome headless: halaman dimuat, DOM diperiksa, dan untuk tampilan 
 | Semua halaman (390×844) | Overflow horizontal | tidak ada (`scrollWidth` = `innerWidth`) |
 | Semua halaman (390×844) | Bottom nav dan tombol | tidak menutupi isi terakhir, tombol mudah disentuh |
 
+### Uji semua fitur lewat browser, 18 Desember 2026
+
+Skrip Chrome headless mengisi form dan menekan tombol dengan lima akun (user, dua agent, manager, super admin) di database contoh. Cakupannya registrasi, login, lupa password, profil, tiket, pesan, lampiran, rating, severity, status, assign, aksi massal, CSV, riwayat, dashboard, kelola user, notifikasi, dan tampilan ponsel.
+
+Hasil: 67 dari 68 pemeriksaan lolos pada putaran pertama. Satu kegagalan, ganti password oleh super admin, berasal dari skrip yang mengetik sebelum jendela lama tertutup. Pemeriksaan itu lolos saat diulang terpisah. Tidak ada error JavaScript atau balasan 500.
+
 ## 5. Pengujian keamanan dasar
 
 | No | Skenario | Hasil diharapkan | Hasil |
@@ -166,15 +187,14 @@ Diuji dengan Chrome headless: halaman dimuat, DOM diperiksa, dan untuk tampilan 
 
 | Hal | Keterangan |
 |---|---|
-| Email konfirmasi | kalau `SMTP_HOST` kosong, link dicetak di log container (`docker compose logs app`), belum dikirim ke email asli |
+| Email konfirmasi | kalau `SMTP_HOST` kosong, link dicetak di log container (`docker compose logs app`). Di produksi email dikirim lewat SMTP. Belum ada tombol kirim ulang link |
 | Multi tenant | semua pendaftar masuk tenant 1; kolom `tenant_id` sudah disiapkan tapi belum ada UI pengelolaan |
-| Lampiran | belum ada di skema maupun API |
-| Rate limit | belum ada pembatasan percobaan login |
-| Halaman kelola user | `users.html` masih kerangka, jadi kelola user dan role belum bisa dari antarmuka |
-| Notifikasi | belum ada; hitungan tiket baru hanya terlihat saat halaman dimuat |
+| Notifikasi | diperiksa berkala setiap 15 detik, belum realtime |
+| Ubah status massal | tidak memeriksa aturan perpindahan status dan tidak mengirim notifikasi |
 
 ## 7. Kesimpulan
 
 - Semua alur utama berjalan: daftar → konfirmasi → login → buat tiket → auto assign → balas → ubah status → selesai.
 - Pembatasan akses konsisten antara server dan tampilan: user, agent, manager, dan super_admin hanya melihat data sesuai haknya.
-- Tidak ditemukan bug yang menghalangi presentasi. Empat temuan selama pengembangan sudah diperbaiki: file sensitif yang bisa diunduh, session yang tidak terhapus saat keluar, waktu yang tidak memakai zona UTC, dan logika tombol keluar yang hanya membersihkan `localStorage`.
+- Dua bug yang ditemukan pada 18 Desember sudah diperbaiki di commit `826e16c`: error 500 saat agent membuat tiket untuk agent lain, dan kolom Terlambat di CSV yang selalu berisi "tidak".
+- Empat temuan selama pengembangan sudah diperbaiki: file sensitif yang bisa diunduh, session yang tidak terhapus saat keluar, waktu yang tidak memakai zona UTC, dan logika tombol keluar yang hanya membersihkan `localStorage`.

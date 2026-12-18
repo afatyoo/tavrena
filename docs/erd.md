@@ -12,6 +12,14 @@ erDiagram
     USERS |o--o{ TICKETS : "menangani (assigned_to)"
     TICKETS ||--o{ MESSAGES : "berisi"
     USERS ||--o{ MESSAGES : "mengirim"
+    TICKETS ||--o{ ATTACHMENTS : "punya"
+    MESSAGES |o--o{ ATTACHMENTS : "ditempeli"
+    USERS ||--o{ ATTACHMENTS : "mengunggah"
+    USERS ||--o{ NOTIFICATIONS : "menerima"
+    TICKETS |o--o{ NOTIFICATIONS : "memicu"
+    TICKETS ||--o{ TICKET_EVENTS : "mencatat"
+    USERS |o--o{ TICKET_EVENTS : "melakukan"
+    USERS ||--o{ PASSWORD_RESETS : "meminta"
 
     TENANTS {
         int id PK
@@ -37,7 +45,14 @@ erDiagram
         varchar title
         text description
         enum severity
+        enum impact
+        tinyint is_triaged
+        int triaged_by FK
+        timestamp triaged_at
         enum status
+        tinyint satisfaction
+        varchar satisfaction_note
+        timestamp satisfaction_at
         int created_by FK
         int assigned_to FK
         timestamp created_at
@@ -50,7 +65,55 @@ erDiagram
         text body
         timestamp created_at
     }
+    ATTACHMENTS {
+        int id PK
+        int tenant_id FK
+        int ticket_id FK
+        int message_id FK
+        int uploaded_by FK
+        varchar nama_asli
+        varchar nama_simpan UK
+        varchar mime
+        int ukuran
+        timestamp created_at
+    }
+    NOTIFICATIONS {
+        int id PK
+        int tenant_id FK
+        int user_id FK
+        int ticket_id FK
+        enum kind
+        varchar title
+        varchar body
+        tinyint is_read
+        timestamp created_at
+    }
+    TICKET_EVENTS {
+        int id PK
+        int tenant_id FK
+        int ticket_id FK
+        int actor_id FK
+        enum kind
+        varchar detail
+        timestamp created_at
+    }
+    PASSWORD_RESETS {
+        int id PK
+        int user_id FK
+        char token_hash UK
+        timestamp kedaluwarsa
+        tinyint dipakai
+        timestamp dibuat_pada
+    }
+    LOGIN_ATTEMPTS {
+        bigint id PK
+        varchar email
+        varchar ip
+        timestamp dicoba_pada
+    }
 ```
+
+Tabel `login_attempts` tidak punya relasi karena mencatat email yang dicoba, termasuk yang tidak terdaftar.
 
 ## 2. Penjelasan relasi
 
@@ -94,8 +157,13 @@ erDiagram
 | tenant_id | INT, FK | Perusahaan pemilik tiket |
 | title | VARCHAR(200) | Judul keluhan |
 | description | TEXT | Isi keluhan |
-| severity | ENUM | `High`, `Medium`, `Low` |
+| severity | ENUM | `High`, `Medium`, `Low`. Bawaan `Medium` sampai dinilai staf |
+| impact | ENUM, boleh kosong | Tingkat gangguan dari pelapor |
+| is_triaged | TINYINT(1) | 1 jika severity sudah dinilai staf |
+| triaged_by, triaged_at | INT FK dan TIMESTAMP, boleh kosong | Penilai dan waktu penilaian |
 | status | ENUM | `Open`, `Pending`, `Complete` |
+| satisfaction | TINYINT, boleh kosong | Rating 1 sampai 5 |
+| satisfaction_note, satisfaction_at | VARCHAR(255) dan TIMESTAMP, boleh kosong | Catatan dan waktu rating |
 | created_by | INT, FK | User yang membuat |
 | assigned_to | INT, FK, boleh kosong | Agent yang menangani |
 | created_at | TIMESTAMP | Dipakai untuk urutan antrean |
@@ -109,6 +177,15 @@ erDiagram
 | sender_id | INT, FK | Pengirim, bisa user atau agent |
 | body | TEXT | Isi pesan |
 | created_at | TIMESTAMP | Waktu kirim |
+
+### Tabel pendukung
+| Tabel | Isi |
+|---|---|
+| attachments | Data file lampiran. `nama_simpan` adalah nama acak di disk |
+| notifications | Pemberitahuan per akun. `kind`: `balasan`, `status`, `assign`, `triase`, `sistem` |
+| ticket_events | Riwayat aktivitas tiket. `kind`: `tiket`, `status`, `assign`, `triase`, `lampiran`, `pesan` |
+| password_resets | Hash token lupa password, masa berlaku, dan tanda sudah dipakai |
+| login_attempts | Email, alamat IP, dan waktu login gagal |
 
 ## 4. Index
 

@@ -29,7 +29,14 @@ Tavrena menyatukan semua keluhan dalam satu sistem tiket dengan status, tingkat 
 | Registrasi akun + konfirmasi link | Akun baru aktif setelah pengguna klik link verifikasi di email |
 | Riwayat pesan | Setiap tiket punya thread percakapan antara pengguna dan agent |
 | Ringkasan tiket per severity | Dashboard menampilkan jumlah tiket per severity: **High**, **Medium**, **Low** |
-| Status tiket | Alur status: **Open → Pending → Complete** |
+| Severity oleh staf | Pelapor mengisi tingkat gangguan, agent atau manager menetapkan severity |
+| Status tiket | **Open**, **Pending**, **Complete**. Tiket Complete bisa dibuka kembali oleh staf |
+| SLA | Tenggat 4 jam (High), 24 jam (Medium), 72 jam (Low) |
+| Lampiran | Gambar atau PDF, maksimal 5 MB per file |
+| Notifikasi | Di dalam aplikasi dan lewat email |
+| Aksi massal dan ekspor CSV | Untuk staf, sesuai hak akses |
+| Rating kepuasan | Pelapor menilai 1 sampai 5 setelah tiket Complete |
+| Riwayat aktivitas | Mencatat siapa melakukan apa di setiap tiket |
 | Hak akses agent | Tiga level: **Super Admin**, **Manager**, **Agent** |
 | Antarmuka responsif | Layout desktop (sidebar) dan mobile (bottom nav / offcanvas) |
 | CRUD tiket | Tampil, tambah, ubah, hapus tiket |
@@ -75,7 +82,7 @@ flowchart LR
             F["Python 3 + Flask<br/>REST API /api/*"]
         end
         subgraph DB["Container db :3306"]
-            M[("MySQL 8<br/>users, tickets, messages")]
+            M[("MySQL 8<br/>9 tabel")]
         end
     end
 
@@ -88,15 +95,15 @@ flowchart LR
 
 ## Desain
 
-Mockup statis bisa dibuka di **https://tavrena.afatyo.web.id** (source di folder [`mockup/`](mockup/)).
+Aplikasi berjalan di **https://tavrena.afatyo.web.id**. Mockup statis dari tahap desain ada di folder [`mockup/`](mockup/) dan bisa dibuka langsung di browser.
 
 | Halaman | Isi |
 |---|---|
-| [Login](https://tavrena.afatyo.web.id/login.html) | Masuk, validasi form, daftar akun dengan konfirmasi link email |
-| [User](https://tavrena.afatyo.web.id/user.html) | Daftar tiket per status, buat tiket, riwayat pesan |
-| [Agent](https://tavrena.afatyo.web.id/staff.html) | Antrean urut prioritas, balas pesan, ubah status |
-| [Manager](https://tavrena.afatyo.web.id/manager.html) | Ringkasan severity, beban per agent, assign, cari dan filter tiket |
-| [Super Admin](https://tavrena.afatyo.web.id/admin.html) | Kelola user, role, dan permission |
+| [Login](mockup/login.html) | Masuk, validasi form, daftar akun dengan konfirmasi link email |
+| [User](mockup/user.html) | Daftar tiket per status, buat tiket, riwayat pesan |
+| [Agent](mockup/staff.html) | Antrean urut prioritas, balas pesan, ubah status |
+| [Manager](mockup/manager.html) | Ringkasan severity, beban per agent, assign, cari dan filter tiket |
+| [Super Admin](mockup/admin.html) | Kelola user, role, dan permission |
 
 ### Palet warna
 
@@ -124,7 +131,7 @@ Warna severity: High `#E5213F`, Medium `#FFB020`, Low `#D0FF00`.
     <img src="mockup/assets/logo-mark.svg" alt="Logo Tavrena" width="64">
   </picture>
 
-Logo **Tiles**: empat ubin tiket, satu bergeser keluar sebagai tiket yang sedang ditangani. File ada di [`mockup/assets/`](mockup/assets/): `logo-mark.svg` untuk latar terang, `logo-mark-white.svg` untuk latar gelap atau violet, versi beranimasi `logo-mark-animated.svg` dan `logo-mark-white-animated.svg`, serta `favicon.svg`. Referensi logo lain ada di [`mockup/logo-referensi/`](https://tavrena.afatyo.web.id/logo-referensi/preview.html).
+Logo **Tiles**: empat ubin tiket, satu bergeser keluar sebagai tiket yang sedang ditangani. File ada di [`mockup/assets/`](mockup/assets/): `logo-mark.svg` untuk latar terang, `logo-mark-white.svg` untuk latar gelap atau violet, versi beranimasi `logo-mark-animated.svg` dan `logo-mark-white-animated.svg`, serta `favicon.svg`. Referensi logo lain ada di [`mockup/logo-referensi/`](mockup/logo-referensi/).
 
 ## Penerapan Logika dan Algoritma
 
@@ -135,7 +142,7 @@ Logo **Tiles**: empat ubin tiket, satu bergeser keluar sebagai tiket yang sedang
 - **Algoritma inti**:
   - *Prioritas antrean*: tiket diurutkan berdasarkan bobot severity (High=3, Medium=2, Low=1) lalu umur tiket.
   - *Auto assign*: tiket baru diberikan ke agent dengan jumlah tiket Open paling sedikit (round robin berbasis beban).
-  - *Transisi status*: hanya boleh Open → Pending → Complete, atau Pending → Open saat pengguna membalas.
+  - *Transisi status*: Open → Pending atau Complete, Pending → Open atau Complete, dan Complete → Open oleh staf. Balasan pelapor pada tiket Pending mengembalikan status ke Open.
 
 ## Contoh AJAX + JSON
 
@@ -160,7 +167,7 @@ Respons JSON:
 }
 ```
 
-## Struktur Folder (rencana)
+## Struktur Folder
 
 ```
 tavrena/
@@ -208,6 +215,7 @@ tavrena/
 │   └── api_sla_test.py          # uji tenggat (SLA)
 ├── scripts/buat_super_admin.py # buat atau ubah akun super admin
 ├── requirements.txt
+├── LICENSE               # lisensi MIT
 ├── Dockerfile            # image backend Flask
 ├── docker-compose.yml    # service app + db (MySQL)
 ├── .env.example          # variabel DB, SMTP, secret

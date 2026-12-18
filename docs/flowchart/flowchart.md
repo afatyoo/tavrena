@@ -42,18 +42,21 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A([User buat tiket]) --> B{Judul, deskripsi,<br/>severity terisi?}
+    A([User buat tiket]) --> B{Judul dan deskripsi<br/>valid?}
     B -- Tidak --> A
     B -- Ya --> C[Simpan tiket, status Open]
     C --> D[Auto assign ke agent<br/>dengan tiket Open paling sedikit]
-    D --> E[Agent membaca dan membalas]
+    D --> S[Agent menetapkan severity]
+    S --> E[Agent membaca dan membalas]
     E --> F{Butuh jawaban user?}
     F -- Ya --> G[Status Pending]
     G --> H{User membalas?}
     H -- Ya --> I[Status kembali Open] --> E
     H -- Tidak --> G
     F -- Tidak, sudah selesai --> J[Status Complete]
-    J --> K([Selesai])
+    J --> L{Dibuka kembali oleh staf?}
+    L -- Ya --> I
+    L -- Tidak --> K([Selesai])
 ```
 
 ## 4. Algoritma prioritas antrean

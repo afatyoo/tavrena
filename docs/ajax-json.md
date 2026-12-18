@@ -112,7 +112,7 @@ if (res.status === "success") {
 | GET | `/api/tickets` | login | daftar tiket + filter |
 | GET | `/api/tickets/<id>` | login | detail satu tiket |
 | POST | `/api/tickets` | login | buat tiket, otomatis di-assign |
-| PATCH | `/api/tickets/<id>` | login | ubah judul, deskripsi, severity |
+| PATCH | `/api/tickets/<id>` | login | ubah judul dan deskripsi |
 | PATCH | `/api/tickets/<id>/assign` | manager, super_admin | `{agent_id}` atau `{agent_id: null}` |
 | DELETE | `/api/tickets/<id>` | manager, super_admin | hapus tiket + pesannya |
 | GET | `/api/tickets/stats` | login | jumlah per status dan severity |
