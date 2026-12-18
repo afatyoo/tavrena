@@ -272,3 +272,7 @@ docker compose down          # hentikan semua service
 ```
 
 Buka `http://localhost:8000`.
+
+## Lisensi
+
+Tavrena memakai [lisensi MIT](LICENSE). Hak cipta dipegang bersama oleh kelima anggota tim.
