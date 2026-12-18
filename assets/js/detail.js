@@ -170,23 +170,71 @@ async function gambarPilihAgent() {
   }
 }
 
+const NAMA_ROLE = { super_admin: "Super Admin", manager: "Manager", agent: "Agent", user: "User" };
+const JEDA_KELOMPOK = 5 * 60 * 1000;  // pesan beruntun dalam 5 menit jadi satu kelompok
+
+function jamPesan(waktu) {
+  return new Date(waktu).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+
+// Label pemisah tanggal: Hari ini, Kemarin, atau tanggal lengkap
+function labelHari(waktu) {
+  const hari = new Date(waktu);
+  const kemarin = new Date();
+  kemarin.setDate(kemarin.getDate() - 1);
+  if (hari.toDateString() === new Date().toDateString()) return "Hari ini";
+  if (hari.toDateString() === kemarin.toDateString()) return "Kemarin";
+  return hari.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function sekelompok(a, b) {
+  return Boolean(a && b) && a.sender.id === b.sender.id
+    && new Date(a.created_at).toDateString() === new Date(b.created_at).toDateString()
+    && Math.abs(new Date(b.created_at) - new Date(a.created_at)) < JEDA_KELOMPOK;
+}
+
+function barisPesan(m, i, semua) {
+  const sendiri = m.sender.id === pengguna().id;
+  const awal = !sekelompok(semua[i - 1], m);
+  const akhir = !sekelompok(m, semua[i + 1]);
+  const hariBaru = !i
+    || new Date(semua[i - 1].created_at).toDateString() !== new Date(m.created_at).toDateString();
+
+  const pemisah = hariBaru ? `<div class="chat-hari"><span>${labelHari(m.created_at)}</span></div>` : "";
+  const nama = awal && !sendiri
+    ? `<div class="chat-nama">${esc(m.sender.name)} <span>${NAMA_ROLE[m.sender.role] || esc(m.sender.role)}</span></div>`
+    : "";
+  const avatar = sendiri ? ""
+    : `<div class="chat-avatar role-${esc(m.sender.role)}" aria-hidden="true">${akhir ? esc(inisial(m.sender.name)) : ""}</div>`;
+
+  return `${pemisah}<div class="chat-baris ${sendiri ? "me" : "them"}${awal ? " awal" : ""}${akhir ? " akhir" : ""}">
+    ${avatar}
+    <div class="chat-isi">
+      ${nama}
+      <div class="bubble ${sendiri ? "me" : "them"}" title="${esc(new Date(m.created_at).toLocaleString("id-ID"))}"><span class="teks">${esc(m.body)}</span><time class="jam" datetime="${esc(m.created_at)}">${jamPesan(m.created_at)}</time></div>
+    </div>
+  </div>`;
+}
+
 function gambarThread() {
   const wadah = document.getElementById("chat");
   if (!wadah) return;
-  const aku = pengguna().id;
 
-  if (!detail.pesan.length) {
-    wadah.innerHTML = '<div class="empty">Belum ada pesan. Tulis balasan pertama di bawah.</div>';
-  } else {
-    wadah.innerHTML = detail.pesan.map(m => {
-      const sendiri = m.sender.id === aku;
-      return `<div class="bubble ${sendiri ? "me" : "them"}">
-        ${esc(m.body)}
-        <div class="meta">${esc(m.sender.name)} &middot; ${m.sender.role} &middot; ${waktuRelatif(m.created_at)}</div>
-      </div>`;
-    }).join("");
-  }
-  wadah.scrollTop = wadah.scrollHeight;
+  // Posisi gulir dijaga kalau pembaca sedang melihat pesan lama
+  const diBawah = wadah.scrollHeight - wadah.scrollTop - wadah.clientHeight < 60;
+  const pertama = !wadah.dataset.siap;
+  const posisi = wadah.scrollTop;
+  const terakhir = detail.pesan[detail.pesan.length - 1];
+  const barusanKirim = !pertama && terakhir && terakhir.sender.id === pengguna().id
+    && String(terakhir.id) !== wadah.dataset.terakhir;
+
+  wadah.innerHTML = detail.pesan.length
+    ? detail.pesan.map(barisPesan).join("")
+    : `<div class="chat-kosong"><i class="bi bi-chat-dots"></i>Belum ada pesan${
+        detail.tiket.status === "Complete" ? "" : ". Tulis balasan pertama di bawah"}</div>`;
+  wadah.dataset.siap = "1";
+  wadah.dataset.terakhir = terakhir ? terakhir.id : "";
+  wadah.scrollTop = pertama || diBawah || barusanKirim ? wadah.scrollHeight : posisi;
 
   // Form balasan ditutup kalau tiket sudah Complete
   const form = document.getElementById("formBalasan");
@@ -307,6 +355,9 @@ const IKON_EVENT = {
   pesan: "bi-chat-left-text",
 };
 
+const RIWAYAT_PER_HALAMAN = 5;
+let riwayatTampil = RIWAYAT_PER_HALAMAN;  // bertambah saat tombol "sebelumnya" ditekan
+
 function gambarRiwayat() {
   const wadah = document.getElementById("riwayatAktivitas");
   if (!wadah) return;
@@ -316,7 +367,22 @@ function gambarRiwayat() {
     return;
   }
 
-  wadah.innerHTML = detail.event.map(e => `
+  // API mengirim dari yang paling lama, di sini yang terbaru ditaruh di atas
+  const terbaru = [...detail.event].reverse();
+  const sisa = Math.max(terbaru.length - riwayatTampil, 0);
+  const tombol = [
+    sisa ? `<button type="button" class="btn btn-light btn-sm" data-riwayat="lagi">
+        <i class="bi bi-chevron-down"></i> Lihat ${Math.min(sisa, RIWAYAT_PER_HALAMAN)} sebelumnya</button>` : "",
+    riwayatTampil > RIWAYAT_PER_HALAMAN && terbaru.length > RIWAYAT_PER_HALAMAN
+      ? `<button type="button" class="btn btn-light btn-sm" data-riwayat="ringkas">
+        <i class="bi bi-chevron-up"></i> Tampilkan ${RIWAYAT_PER_HALAMAN} saja</button>` : "",
+  ].join("");
+  const kaki = terbaru.length > RIWAYAT_PER_HALAMAN
+    ? `<div class="riwayat-kaki"><span class="small text-muted">Menampilkan ${terbaru.length - sisa} dari ${terbaru.length}</span>
+        <div class="d-flex gap-2 flex-wrap">${tombol}</div></div>`
+    : "";
+
+  wadah.innerHTML = terbaru.slice(0, riwayatTampil).map(e => `
     <div class="riwayat-baris">
       <span class="riwayat-ikon"><i class="bi ${IKON_EVENT[e.kind] || "bi-dot"}"></i></span>
       <div class="flex-grow-1 min-w-0">
@@ -325,7 +391,7 @@ function gambarRiwayat() {
           ${e.label} &middot; ${esc(e.pelaku)} &middot; ${waktuRelatif(e.created_at)}
         </div>
       </div>
-    </div>`).join("");
+    </div>`).join("") + kaki;
 }
 
 function gambarRating() {
@@ -471,6 +537,14 @@ function tampilGagal(pesan) {
 
 // ---------- aksi ----------
 
+// Kotak balasan ikut meninggi sesuai isi, batasnya diatur max-height di CSS
+function aturTinggiBalasan() {
+  const input = document.getElementById("balasan");
+  if (!input) return;
+  input.style.height = "auto";
+  input.style.height = `${input.scrollHeight}px`;
+}
+
 async function kirimBalasan(e) {
   e.preventDefault();
   const input = document.getElementById("balasan");
@@ -478,11 +552,13 @@ async function kirimBalasan(e) {
   if (!teks) return;
 
   const tombol = e.target.querySelector("[type=submit]");
+  if (tombol.disabled) return;  // cegah kirim ganda saat Enter ditekan berulang
   tombol.disabled = true;
   try {
     const res = await apiRequest(`/tickets/${ID_TIKET}/messages`, "POST", { body: teks });
     if (res.status === "success") {
       input.value = "";
+      aturTinggiBalasan();
       tampilAlertDetail("");
       await muatDetail();
     } else {
@@ -565,6 +641,24 @@ document.getElementById("tombolSeverity")?.addEventListener("click", e => {
 });
 
 document.getElementById("formBalasan")?.addEventListener("submit", kirimBalasan);
+
+document.getElementById("balasan")?.addEventListener("input", aturTinggiBalasan);
+
+// Enter mengirim, Shift+Enter baris baru. Di layar sentuh Enter tetap baris baru.
+document.getElementById("balasan")?.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+  if (matchMedia("(pointer: coarse)").matches) return;
+  e.preventDefault();
+  e.target.form.requestSubmit();
+});
+
+document.getElementById("riwayatAktivitas")?.addEventListener("click", e => {
+  const tombol = e.target.closest("[data-riwayat]");
+  if (!tombol) return;
+  riwayatTampil = tombol.dataset.riwayat === "lagi"
+    ? riwayatTampil + RIWAYAT_PER_HALAMAN : RIWAYAT_PER_HALAMAN;
+  gambarRiwayat();
+});
 
 document.getElementById("formLampiran")?.addEventListener("submit", unggahLampiran);
 

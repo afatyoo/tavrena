@@ -58,7 +58,9 @@ html[data-bs-theme="dark"] .overview{background:#4C0D91;border-color:#4C0D91}
 html[data-bs-theme="dark"] .overview .stat{background:#15151B;border-color:var(--line);color:var(--paper)}
 html[data-bs-theme="dark"] .overview .col-lg-3:first-child .stat{background:var(--lime);color:#0A0A0D}
 html[data-bs-theme="dark"] .donut::after{background:var(--ink-2)}
-html[data-bs-theme="dark"] .bubble.them{background:#15151B;border-color:var(--line)}
+html[data-bs-theme="dark"] .chat{background:#101015}
+html[data-bs-theme="dark"] .bubble.them{background:#24242D}
+html[data-bs-theme="dark"] .chat-avatar.role-agent{background:#F2F2EC;color:#0A0A0D}
 html[data-bezel="1"]{}
 html[data-bs-theme="dark"] .notif-baris.belum{background:#1B1B12}
 html[data-bs-theme="dark"] .notif-baris.belum:hover{background:#22221A}
@@ -156,12 +158,37 @@ h6{font-size:1.05rem}
 #list .fw-semibold,#ticketList .fw-semibold{font-size:1.05rem;font-weight:700!important;letter-spacing:-.02em}
 
 /* ---------- chat ---------- */
-.chat{display:flex;flex-direction:column;gap:14px;max-height:400px;overflow:auto;padding:16px 2px;border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line)}
-.bubble{max-width:78%;padding:12px 16px;font-size:.93rem;border-radius:4px;animation:pop .4s both}
-.bubble:nth-child(2){animation-delay:.08s}.bubble:nth-child(3){animation-delay:.16s}.bubble:nth-child(4){animation-delay:.24s}
-.bubble.me{align-self:flex-end;background:var(--violet);color:var(--white);box-shadow:4px 4px 0 var(--violet-d)}
-.bubble.them{align-self:flex-start;background:var(--ink);border:1.5px solid var(--line)}
-.bubble .meta{font-family:var(--mono);font-size:.66rem;opacity:.75;margin-top:6px}
+.chat{display:flex;flex-direction:column;max-height:460px;min-height:160px;overflow-y:auto;overscroll-behavior:contain;padding:16px;background:var(--ink-3);border:1.5px solid var(--line);border-radius:12px}
+.chat-hari{display:flex;justify-content:center;margin:14px 0 4px}
+.chat-hari:first-child{margin-top:0}
+.chat-hari span{background:var(--ink-2);border:1px solid var(--line);color:var(--mute);font-size:.72rem;padding:3px 12px;border-radius:999px}
+.chat-baris{display:flex;align-items:flex-end;gap:8px;margin-top:3px}
+.chat-baris.awal{margin-top:12px}
+.chat-baris.me{justify-content:flex-end}
+.chat-isi{max-width:72%;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.chat-baris.me .chat-isi{align-items:flex-end}
+.chat-avatar{width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;font-size:.7rem;font-weight:800}
+.chat-avatar:empty{visibility:hidden}
+.chat-avatar.role-super_admin{background:#8116E0;color:#FEFFFC}
+.chat-avatar.role-manager{background:#D0FF00;color:#0A0A0D}
+.chat-avatar.role-agent{background:#0A0A0D;color:#FEFFFC}
+.chat-avatar.role-user{background:#FFB020;color:#0A0A0D}
+.chat-nama{font-size:.78rem;font-weight:700;margin:0 0 4px 4px}
+.chat-nama span{color:var(--mute);font-weight:400;margin-left:4px}
+.bubble{max-width:100%;padding:8px 12px;font-size:.93rem;line-height:1.45;border-radius:16px;overflow-wrap:anywhere}
+.bubble .teks{white-space:pre-wrap}
+.bubble .jam{float:right;font-size:.68rem;opacity:.75;margin:6px 0 -2px 12px}
+.bubble.me{background:#8116E0;color:#FEFFFC}
+.bubble.them{background:var(--ink-2);border:1px solid var(--line)}
+.chat-baris.akhir .bubble.me{border-bottom-right-radius:4px}
+.chat-baris.akhir .bubble.them{border-bottom-left-radius:4px}
+.chat-kosong{margin:auto;color:var(--mute);font-size:.9rem;text-align:center}
+.chat-kosong i{display:block;font-size:1.6rem;margin-bottom:6px}
+.chat-form{display:flex;align-items:flex-end;gap:8px;background:var(--ink-2);border:1.5px solid var(--line);border-radius:24px;padding:5px 5px 5px 16px}
+.chat-form:focus-within{border-color:var(--violet)}
+.chat-form textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--paper);resize:none;padding:8px 0;line-height:1.45;max-height:140px}
+.chat-form textarea::placeholder{color:var(--mute)}
+.chat-form .btn{width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;padding:0;border-radius:50%}
 
 /* ---------- controls ---------- */
 .btn-tv{background:var(--lime);color:var(--dark);border:1.5px solid var(--dark);border-radius:4px;font-weight:800;letter-spacing:-.01em;transition:transform .12s,box-shadow .12s}
@@ -226,6 +253,7 @@ html[data-bs-theme="dark"] .menu-item:hover{background:#1D1D24}
 .riwayat-baris{display:flex;gap:12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--ink);align-items:flex-start}
 .riwayat-ikon{width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;border:1.5px solid var(--violet);color:var(--violet);border-radius:4px}
 .riwayat-ikon i{font-size:.9rem}
+.riwayat-kaki{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
 .min-w-0{min-width:0}
 
 /* ---------- rating kepuasan ---------- */
@@ -283,8 +311,8 @@ table.table-sm i.bi{font-size:1rem}
   #tombolStatus{width:100%}
   #tombolStatus .btn{flex:1 1 auto}
   /* bubble chat lebih lega */
-  .chat{max-height:58vh}
-  .bubble{max-width:88%}
+  .chat{max-height:58vh;padding:12px 10px}
+  .chat-isi{max-width:84%}
   /* tabel tiket: kolom agent disembunyikan, sisanya tetap terbaca */
   .tv-table th,.tv-table td{padding-left:6px;padding-right:6px}
   .tv-table td:first-child{font-size:.7rem}

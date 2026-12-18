@@ -25,7 +25,7 @@ Isi tabel: `ticket_id`, `actor_id` (pelaku), `kind`, `detail` (kalimat yang enak
       "pelaku": "Andi Wijaya", "created_at": "2026-12-09T13:10:59Z" } ] }
 ```
 
-Di halaman detail tiket ada kartu **Riwayat Aktivitas** berisi ikon per jenis, kalimataktivitas, pelaku, dan waktu relatif.
+Di halaman detail tiket ada kartu **Riwayat Aktivitas** berisi ikon per jenis, kalimat aktivitas, pelaku, dan waktu relatif. Halaman menampilkan 5 aktivitas terbaru. Tombol **Lihat sebelumnya** membuka 5 berikutnya.
 
 Catatan: tabel memakai `ON DELETE CASCADE`, jadi riwayat ikut terhapus saat tiket dihapus (sudah diuji).
 

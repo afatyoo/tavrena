@@ -16,7 +16,7 @@ Gaya brutalist bertema karcis tiket. Sudut tegas, garis tepi tebal, bayangan sol
 |---|---|---|---|
 | Blanche White | `#FEFFFC` | `--white`, `--ink` | Latar halaman, sidebar |
 | Ink | `#0A0A0D` | `--dark`, `--paper` | Teks utama, garis tepi tegas, bayangan |
-| Plum Violet | `#8116E0` | `--violet` | Kotak ringkasan, status Open, bubble chat agent, link |
+| Plum Violet | `#8116E0` | `--violet` | Kotak ringkasan, status Open, balon chat milik sendiri, link |
 | Banana Yellow | `#D0FF00` | `--lime` | Menu aktif, tombol utama, status Complete, severity Low |
 
 ### Warna pendukung
@@ -27,7 +27,7 @@ Gaya brutalist bertema karcis tiket. Sudut tegas, garis tepi tebal, bayangan sol
 | Abu terang | `#F2F2EC` | `--ink-3` | Latar input, baris tabel saat disorot |
 | Garis | `#DEDED6` | `--line` | Garis tepi kartu dan tabel |
 | Teks redup | `#6B6A76` | `--mute` | Label, waktu, keterangan |
-| Violet gelap | `#6A0FBD` | `--violet-d` | Bayangan bubble chat agent |
+| Violet gelap | `#6A0FBD` | `--violet-d` | Bayangan panel mode gelap |
 
 ### Warna severity dan status
 
@@ -80,7 +80,7 @@ Kedua font dimuat dari Google Fonts.
 | Badge status | `.st .st-Open` dan seterusnya | Sama dengan badge severity |
 | Tombol utama | `.btn-tv` | Latar kuning, garis hitam, bayangan solid |
 | Menu aktif | `.sidebar .nav-link.active` | Latar kuning, bayangan violet |
-| Bubble chat | `.bubble.me`, `.bubble.them` | Agent violet di kanan, user putih bergaris di kiri |
+| Bubble chat | `.bubble.me`, `.bubble.them` | Pesan sendiri violet di kanan, pesan orang lain di kiri dengan avatar, nama, dan role. Ada pemisah tanggal dan jam kirim |
 | Chip role | `.role-chip` | Kuning kecil di samping nama |
 
 ## 6. Layout
