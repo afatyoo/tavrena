@@ -250,6 +250,8 @@ def ekspor_csv():
         "Pembuat", "Agent", "Dibuat", "Diperbarui", "Tenggat", "Terlambat",
     ])
     for row in rows:
+        # ticket_json() yang menghitung tenggat dan status terlambat
+        tiket = ticket_json(row)
         penulis.writerow([
             row["id"],
             row["title"],
@@ -259,10 +261,10 @@ def ekspor_csv():
             row["status"],
             row["creator_name"],
             row["agent_name"] or "",
-            to_json(row)["created_at"],
-            to_json(row)["updated_at"],
-            to_json(row).get("sla_due") or "",
-            "ya" if to_json(row).get("sla_overdue") else "tidak",
+            tiket["created_at"],
+            tiket["updated_at"],
+            tiket["sla_due"] or "",
+            "ya" if tiket["sla_overdue"] else "tidak",
         ])
 
     isi = penampung.getvalue()
@@ -360,7 +362,11 @@ def buat_tiket():
         "VALUES (%s, %s, %s, 'Medium', %s, 0, 'Open', %s, %s)",
         (user["tenant_id"], title, description, impact, user["id"], agent_id))
 
-    row = ambil_tiket(ticket_id, user)
+    # Tidak memakai ambil_tiket(): agent hanya bisa melihat tiket yang
+    # ditangani sendiri, padahal tiket buatannya bisa jatuh ke agent lain.
+    row = query(
+        SELECT_TIKET + " WHERE t.id = %s AND t.tenant_id = %s",
+        (ticket_id, user["tenant_id"]), one=True)
     catat(ticket_id, user["tenant_id"], user["id"], "tiket",
           f"Tiket dibuat dengan tingkat gangguan {impact or 'tidak diisi'}")
     pesan = "Tiket dibuat"

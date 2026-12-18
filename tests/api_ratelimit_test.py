@@ -44,7 +44,7 @@ def db(sql):
 # bersihkan sisa percobaan sebelumnya, lalu buat user uji lewat super admin
 db(f"DELETE FROM login_attempts; DELETE FROM users WHERE email = '{EMAIL}'")
 sa = Sesi()
-sa.call("POST", "/api/auth/login", {"email": "afatyo.ajeung@gmail.com", "password": "Tvmnh8QAUXXR"})
+sa.call("POST", "/api/auth/login", {"email": "admin@tavrena.test", "password": "password123"})
 kode, res = sa.call("POST", "/api/users", {
     "name": "Uji Ratelimit", "email": EMAIL, "password": "rahasia123", "role": "user"})
 cek("super admin membuat user uji", kode == 201, res.get("message"))

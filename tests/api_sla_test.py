@@ -4,6 +4,7 @@ import urllib.error
 import urllib.request
 from http.cookiejar import CookieJar
 from datetime import datetime, timedelta
+from subprocess import run
 
 BASE = "http://localhost:8000"
 hasil = []
@@ -96,6 +97,27 @@ cek("header CSV punya kolom Tenggat & Terlambat",
     "Tenggat" in baris[0] and "Terlambat" in baris[0], baris[0][-40:])
 cek("jumlah kolom konsisten", all(len(b.split(";")) == len(baris[0].split(";")) for b in baris[1:]),
     f"{len(baris[0].split(';'))} kolom")
+
+print("\n--- kolom Terlambat di CSV ---")
+kode, res = user.call("POST", "/api/tickets", {
+    "title": "Uji CSV terlambat", "description": "Waktu dibuat dimundurkan 5 jam."})
+TELAT = res["ticket"]["id"]
+mgr.call("PATCH", f"/api/tickets/{TELAT}/severity", {"severity": "High"})
+run(["docker", "compose", "exec", "-T", "db", "sh", "-c",
+     'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tavrena -e "UPDATE tickets SET '
+     f'created_at = created_at - INTERVAL 5 HOUR WHERE id = {TELAT}"'], capture_output=True)
+
+
+def baris_csv(ticket_id):
+    _, isi = mgr.mentah("/api/tickets/export.csv")
+    return next(b.split(";") for b in isi.strip().splitlines() if b.startswith(f"{ticket_id};"))
+
+
+kode, res = mgr.call("GET", f"/api/tickets/{TELAT}")
+cek("API menandai terlambat", res["ticket"]["sla_overdue"] is True, res["ticket"]["sla_due"])
+cek("CSV menulis ya untuk yang terlambat", baris_csv(TELAT)[-1] == "ya", baris_csv(TELAT)[-1])
+cek("CSV menulis tidak untuk yang Complete", baris_csv(TID)[-1] == "tidak", baris_csv(TID)[-1])
+mgr.call("DELETE", f"/api/tickets/{TELAT}")
 
 print("\n--- bersih-bersih ---")
 mgr.call("DELETE", f"/api/tickets/{TID}")

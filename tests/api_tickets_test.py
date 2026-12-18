@@ -210,6 +210,23 @@ cek("manager hapus tiket", kode == 200, res.get("message"))
 kode, res = mgr.call("GET", f"/api/tickets/{TID}")
 cek("tiket terhapus 404", kode == 404, kode)
 
+print("\n--- agent membuat tiket yang jatuh ke agent lain ---")
+# Auto assign memilih agent dengan tiket Open paling sedikit, jadi pembuatnya
+# harus agent yang bukan pilihan berikutnya.
+kode, res = mgr.call("GET", "/api/tickets/agents")
+terpilih = res["agents"][0]["id"]
+pembuat = agent2 if terpilih == agent.user["id"] else agent
+kode, res = pembuat.call("POST", "/api/tickets", {
+    "title": "Uji tiket dari agent", "description": "Dibuat agent, ditangani agent lain."})
+baru = res.get("ticket") or {}
+cek("agent buat tiket 201", kode == 201, kode)
+cek("tiket jatuh ke agent lain", (baru.get("agent") or {}).get("id") == terpilih, baru.get("agent"))
+cek("pesan menyebut nama agent", (baru.get("agent") or {}).get("name", "-") in res.get("message", ""), res.get("message"))
+if baru:
+    kode, res = pembuat.call("GET", f"/api/tickets/{baru['id']}")
+    cek("cakupan agent tidak melebar", kode == 404, kode)
+    mgr.call("DELETE", f"/api/tickets/{baru['id']}")
+
 print("\n=== RINGKASAN ===")
 gagal = [n for n, ok, _ in hasil if not ok]
 print(f"{len(hasil) - len(gagal)}/{len(hasil)} lolos")
