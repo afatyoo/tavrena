@@ -7,7 +7,7 @@
 
 <h1 align="center">Tavrena</h1>
 
-<p align="center">Helpdesk ticketing berbasis web · <a href="https://tavrena.afatyo.web.id">Lihat mockup</a></p>
+<p align="center">Helpdesk ticketing berbasis web · <a href="https://tavrena.afatyo.web.id">Buka aplikasi</a></p>
 
 **Tavrena** adalah aplikasi helpdesk ticketing berbasis web. Pengguna bisa membuat tiket keluhan, agent menangani tiket sesuai level akses, dan semua percakapan tersimpan sebagai riwayat pesan. Tampilan dibuat responsif untuk desktop dan mobile.
 
@@ -27,6 +27,9 @@ Tavrena menyatukan semua keluhan dalam satu sistem tiket dengan status, tingkat 
 | Fitur | Keterangan |
 |---|---|
 | Registrasi akun + konfirmasi link | Akun baru aktif setelah pengguna klik link verifikasi di email |
+| Lupa password | Link reset dikirim lewat email |
+| Profil | Ubah nama dan ganti password sendiri |
+| Kelola user | Super Admin menambah akun, mengubah role, menonaktifkan, dan mereset password |
 | Riwayat pesan | Setiap tiket punya thread percakapan antara pengguna dan agent |
 | Ringkasan tiket per severity | Dashboard menampilkan jumlah tiket per severity: **High**, **Medium**, **Low** |
 | Severity oleh staf | Pelapor mengisi tingkat gangguan, agent atau manager menetapkan severity |
@@ -37,20 +40,25 @@ Tavrena menyatukan semua keluhan dalam satu sistem tiket dengan status, tingkat 
 | Aksi massal dan ekspor CSV | Untuk staf, sesuai hak akses |
 | Rating kepuasan | Pelapor menilai 1 sampai 5 setelah tiket Complete |
 | Riwayat aktivitas | Mencatat siapa melakukan apa di setiap tiket |
-| Hak akses agent | Tiga level: **Super Admin**, **Manager**, **Agent** |
+| Auto assign dan antrean prioritas | Tiket baru diberikan ke agent dengan tiket Open paling sedikit, antrean diurutkan menurut severity lalu umur tiket |
+| Hak akses | Empat role: **Super Admin**, **Manager**, **Agent**, **User** |
 | Antarmuka responsif | Layout desktop (sidebar) dan mobile (bottom nav / offcanvas) |
+| Mode gelap | Bisa dipilih dari tombol tema |
 | CRUD tiket | Tampil, tambah, ubah, hapus tiket |
 | Pencarian dan filter | Cari kata kunci, filter status, severity, dan agent |
 
 ### Hak Akses
 
-| Aksi | Super Admin | Manager | Agent |
-|---|:---:|:---:|:---:|
-| Kelola user dan role | ✅ | ❌ | ❌ |
-| Assign tiket ke agent | ✅ | ✅ | ❌ |
-| Ubah status tiket | ✅ | ✅ | ✅ (tiket miliknya) |
-| Hapus tiket | ✅ | ✅ | ❌ |
-| Lihat laporan ringkasan | ✅ | ✅ | ✅ (tiket miliknya) |
+| Aksi | Super Admin | Manager | Agent | User |
+|---|:---:|:---:|:---:|:---:|
+| Kelola user dan role | ✅ | ❌ | ❌ | ❌ |
+| Membuat tiket | ✅ | ✅ | ✅ | ✅ |
+| Assign tiket ke agent | ✅ | ✅ | ❌ | ❌ |
+| Menetapkan severity | ✅ | ✅ | ✅ (tiket miliknya) | ❌ |
+| Ubah status tiket | ✅ | ✅ | ✅ (tiket miliknya) | ❌ |
+| Hapus tiket | ✅ | ✅ | ❌ | ❌ |
+| Ekspor CSV | ✅ | ✅ | ✅ (tiket miliknya) | ❌ |
+| Lihat ringkasan | ✅ | ✅ | ✅ (tiket miliknya) | ✅ (tiket buatannya) |
 
 ## Teknologi
 
@@ -147,7 +155,7 @@ Logo **Tiles**: empat ubin tiket, satu bergeser keluar sebagai tiket yang sedang
 ## Contoh AJAX + JSON
 
 ```js
-// Ambil daftar tiket dengan filter, tanpa reload halaman
+// Contoh ringkas. Versi lengkapnya fungsi muatTiket() di assets/js/tickets.js
 async function loadTickets(filter) {
   const params = new URLSearchParams(filter);
   const res = await fetch(`/api/tickets?${params}`);
@@ -162,7 +170,7 @@ Respons JSON:
 {
   "status": "success",
   "tickets": [
-    { "id": 12, "title": "Email tidak bisa login", "severity": "High", "status": "Open", "agent": "Fikri" }
+    { "id": 12, "title": "Email tidak bisa login", "severity": "High", "status": "Open", "agent": { "id": 3, "name": "Bima Pratama" } }
   ]
 }
 ```
@@ -177,12 +185,18 @@ tavrena/
 ├── tickets.html
 ├── ticket-detail.html
 ├── users.html
+├── profile.html
+├── lupa-password.html
+├── reset-password.html
+├── 404.html, 500.html    # halaman error
 ├── presentasi.html        # deck presentasi akhir (12 slide)
+├── presentasi/index.html  # salinan deck yang berdiri sendiri
 ├── assets/
 │   ├── css/style.css
+│   ├── img/              # logo dan favicon
 │   └── js/ (api.js, validator.js, render.js, layout.js,
 │            app.js, tickets.js, detail.js, dashboard.js,
-│            users.js, profile.js, notifications.js, reset.js)
+│            users.js, profile.js, notifications.js, reset.js, dialog.js)
 ├── mockup/               # mockup statis (HTML, CSS, JS, data dummy, logo)
 ├── app.py                # server Flask, endpoint /api/*, keluaran JSON
 ├── backend/
@@ -280,6 +294,17 @@ docker compose down          # hentikan semua service
 ```
 
 Buka `http://localhost:8000`.
+
+Akun contoh untuk percobaan lokal, semuanya memakai password `password123`:
+
+| Role | Email |
+|---|---|
+| Super Admin | `admin@tavrena.test` |
+| Manager | `rina@tavrena.test` |
+| Agent | `bima@tavrena.test`, `sari@tavrena.test` |
+| User | `andi@tavrena.test`, `dewi@tavrena.test` |
+
+Akun ini hanya untuk komputer sendiri. Jangan dipakai di server publik.
 
 ## Lisensi
 
